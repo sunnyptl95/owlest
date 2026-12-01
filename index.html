@@ -6,6 +6,12 @@
 <title>Owlest — Sunny's Portfolio</title>
 <meta name="description" content="Owlest is Sunny's personal studio in Gujarat, building Telegram bots, offline Android tools, and web apps.">
 <link rel="icon" type="image/png" href="owlest-emblem.png?v=2">
+<script>
+  try {
+    var saved = localStorage.getItem('owlest-theme');
+    if (saved) document.documentElement.setAttribute('data-theme', saved);
+  } catch (e) {}
+</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Geist+Mono:wght@400;500&family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -92,6 +98,145 @@
     max-width: 1200px;
     margin: 0 auto;
     padding: 0 32px;
+  }
+
+  /* Motion Graphics Preloader */
+  .preloader {
+    position: fixed;
+    inset: 0;
+    z-index: 200;
+    background-color: var(--bg);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 24px;
+    transition: transform 600ms var(--ease-base), opacity 500ms var(--ease-base);
+    will-change: transform, opacity;
+  }
+
+  .preloader.done {
+    opacity: 0;
+    transform: translateY(-24px);
+    pointer-events: none;
+  }
+
+  .preloader-stage {
+    position: relative;
+    width: 120px;
+    height: 120px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .preloader-rings {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+  }
+
+  .ring-track {
+    stroke: var(--line);
+    fill: none;
+    stroke-width: 1.5;
+  }
+
+  .ring-arc-outer {
+    stroke: var(--accent);
+    fill: none;
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-dasharray: 290;
+    stroke-dashoffset: 290;
+    transform-origin: center;
+    animation: preloaderSweep 1100ms var(--ease-base) forwards, preloaderSpin 3.2s linear infinite;
+  }
+
+  .ring-arc-inner {
+    stroke: var(--amber);
+    fill: none;
+    stroke-width: 1.5;
+    stroke-linecap: round;
+    stroke-dasharray: 42 180;
+    transform-origin: center;
+    animation: preloaderSpinReverse 2.2s linear infinite;
+  }
+
+  .preloader-emblem {
+    width: 56px;
+    height: 56px;
+    object-fit: contain;
+    display: block;
+    animation: emblemPop 700ms var(--ease-base) both;
+  }
+
+  .preloader-meta {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .preloader-row {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    color: var(--ink-muted);
+    letter-spacing: 0.14em;
+  }
+
+  .preloader-bar-track {
+    width: 160px;
+    height: 2px;
+    background: var(--line);
+    border-radius: 999px;
+    overflow: hidden;
+  }
+
+  .preloader-bar-fill {
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(90deg, var(--accent), var(--amber));
+    transform-origin: left center;
+    transform: scaleX(0);
+    transition: transform 220ms var(--ease-base);
+  }
+
+  @keyframes preloaderSweep {
+    to { stroke-dashoffset: 60; }
+  }
+  @keyframes preloaderSpin {
+    to { transform: rotate(360deg); }
+  }
+  @keyframes preloaderSpinReverse {
+    to { transform: rotate(-360deg); }
+  }
+  @keyframes emblemPop {
+    0% { opacity: 0; transform: scale(0.75); }
+    100% { opacity: 1; transform: scale(1); }
+  }
+
+  .owl-fallback {
+    width: 100%;
+    height: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    padding: 96px 10% 32px;
+  }
+  .owl-fallback img {
+    width: min(260px, 60vw);
+    height: auto;
+    display: block;
+  }
+  @media (max-width: 860px) {
+    .owl-fallback {
+      align-items: flex-end;
+      justify-content: center;
+      padding: 0 24px 64px;
+    }
   }
 
   /* Floating Navigation */
@@ -742,10 +887,32 @@
     .reveal { transition: opacity 300ms var(--ease-base); transform: none !important; }
     .tagline-word { opacity: 1; transition: none; }
     .scroll-hint .stem { animation: none; }
+    .ring-arc-outer, .ring-arc-inner, .preloader-emblem { animation: none; stroke-dashoffset: 0; }
+    .preloader { transition: opacity 250ms var(--ease-base); transform: none !important; }
   }
 </style>
 </head>
 <body>
+
+<div class="preloader" id="preloader" role="status" aria-label="Loading Owlest">
+  <div class="preloader-stage">
+    <svg class="preloader-rings" viewBox="0 0 120 120" aria-hidden="true">
+      <circle class="ring-track" cx="60" cy="60" r="46"/>
+      <circle class="ring-arc-outer" cx="60" cy="60" r="46"/>
+      <circle class="ring-arc-inner" cx="60" cy="60" r="37"/>
+    </svg>
+    <img class="preloader-emblem" src="owlest-emblem.png?v=2" alt="Owlest">
+  </div>
+  <div class="preloader-meta">
+    <div class="preloader-row caption-4 mono">
+      <span>OWLEST</span>
+      <span id="preloaderPct">00%</span>
+    </div>
+    <div class="preloader-bar-track">
+      <div class="preloader-bar-fill" id="preloaderBar"></div>
+    </div>
+  </div>
+</div>
 
 <nav id="nav" aria-label="Primary navigation">
   <a href="#top" class="brand title-3">
@@ -1047,6 +1214,135 @@
 }
 </script>
 
+<script>
+  (function () {
+    const clamp = (v, min, max) => Math.max(min, Math.min(max, v));
+    const root = document.documentElement;
+    const themeToggle = document.getElementById('themeToggle');
+    const menuBtn = document.getElementById('menuBtn');
+    const mobileMenu = document.getElementById('mobileMenu');
+    const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    // Theme toggle
+    themeToggle.addEventListener('click', () => {
+      const next = root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+      root.setAttribute('data-theme', next);
+      try { localStorage.setItem('owlest-theme', next); } catch (e) {}
+      window.dispatchEvent(new CustomEvent('owlest:theme-change'));
+    });
+
+    // Mobile menu
+    function toggleMobileMenu(force) {
+      const open = typeof force === 'boolean' ? force : menuBtn.getAttribute('aria-expanded') !== 'true';
+      menuBtn.setAttribute('aria-expanded', String(open));
+      mobileMenu.classList.toggle('open', open);
+      mobileMenu.setAttribute('aria-hidden', String(!open));
+    }
+    menuBtn.addEventListener('click', () => toggleMobileMenu());
+    mobileMenu.querySelectorAll('a').forEach((link) => {
+      link.addEventListener('click', () => toggleMobileMenu(false));
+    });
+
+    // Word-by-word Tagline Reveal
+    const taglineEl = document.getElementById('taglineReveal');
+    const taglineWords = (taglineEl.dataset.text || '').split(' ').map((word) => {
+      const span = document.createElement('span');
+      span.className = 'tagline-word';
+      span.textContent = word;
+      taglineEl.appendChild(span);
+      return span;
+    });
+
+    let taglineTicking = false;
+    function updateTaglineReveal() {
+      if (!reduceMotion) {
+        const rect = taglineEl.getBoundingClientRect();
+        const vh = window.innerHeight;
+        const progress = clamp((vh * 0.85 - rect.top) / (vh * 0.45), 0, 1);
+        const activeCount = Math.floor(progress * taglineWords.length);
+        taglineWords.forEach((span, idx) => {
+          span.classList.toggle('active', idx < activeCount);
+        });
+      }
+      taglineTicking = false;
+    }
+
+    window.addEventListener('scroll', () => {
+      if (!taglineTicking) {
+        requestAnimationFrame(updateTaglineReveal);
+        taglineTicking = true;
+      }
+    }, { passive: true });
+    updateTaglineReveal();
+
+    // Section scroll reveals
+    const reveals = document.querySelectorAll('.reveal');
+    const revealObserver = new IntersectionObserver((entries) => {
+      entries.forEach((entry) => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('in');
+          revealObserver.unobserve(entry.target);
+        }
+      });
+    }, { threshold: 0.14 });
+    reveals.forEach((el) => revealObserver.observe(el));
+
+    // Graceful logo fallback if WebGL or Three.js fails on low-end/offline device
+    window.__showOwlFallback = function () {
+      const wrap = document.getElementById('owlCanvasWrap');
+      if (!wrap || wrap.querySelector('.owl-fallback')) return;
+      wrap.innerHTML = '<div class="owl-fallback"><img src="owlest-logo.png" alt="Owlest"></div>';
+    };
+
+    // Short Motion Graphics Preloader
+    const preloader = document.getElementById('preloader');
+    const pctEl = document.getElementById('preloaderPct');
+    const barEl = document.getElementById('preloaderBar');
+    const startTime = performance.now();
+    const minDuration = reduceMotion ? 200 : 750;
+    const maxTimeout = 2000;
+    let sceneReady = false;
+    let dismissed = false;
+    let progress = 0;
+
+    function renderPreloader(pct) {
+      const clamped = Math.round(clamp(pct, 0, 100));
+      if (pctEl) pctEl.textContent = String(clamped).padStart(2, '0') + '%';
+      if (barEl) barEl.style.transform = `scaleX(${clamped / 100})`;
+    }
+
+    function dismissPreloader() {
+      if (dismissed) return;
+      dismissed = true;
+      renderPreloader(100);
+      setTimeout(() => {
+        preloader.classList.add('done');
+        setTimeout(() => { preloader.style.display = 'none'; }, 620);
+      }, 140);
+    }
+
+    function tickPreloader() {
+      if (dismissed) return;
+      const elapsed = performance.now() - startTime;
+      const target = sceneReady ? 100 : Math.min(88, (elapsed / 1200) * 88);
+      progress += (target - progress) * 0.22;
+      renderPreloader(progress);
+
+      if ((sceneReady && elapsed >= minDuration && progress > 96) || elapsed >= maxTimeout) {
+        if (!sceneReady && !document.querySelector('#owlCanvasWrap canvas')) {
+          window.__showOwlFallback();
+        }
+        dismissPreloader();
+        return;
+      }
+      requestAnimationFrame(tickPreloader);
+    }
+
+    window.addEventListener('owlest:scene-ready', () => { sceneReady = true; });
+    requestAnimationFrame(tickPreloader);
+  })();
+</script>
+
 <script type="module">
   import * as THREE from 'three';
 
@@ -1054,25 +1350,19 @@
   const lerp = (a, b, t) => a + (b - a) * t;
   const smoothstep = (t) => t * t * (3 - 2 * t);
 
-  // Theme & Mobile Menu
   const root = document.documentElement;
-  const themeToggle = document.getElementById('themeToggle');
-  const savedTheme = localStorage.getItem('owlest-theme');
-  if (savedTheme) root.setAttribute('data-theme', savedTheme);
+  const container = document.getElementById('owlCanvasWrap');
+  const owlScroll = document.querySelector('.owl-scroll');
+  const heroIntro = document.getElementById('heroIntro');
+  const scrollHint = document.getElementById('scrollHint');
+  const awakeCaption = document.getElementById('awakeCaption');
+  const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-  const menuBtn = document.getElementById('menuBtn');
-  const mobileMenu = document.getElementById('mobileMenu');
-
-  function toggleMobileMenu(force) {
-    const open = typeof force === 'boolean' ? force : menuBtn.getAttribute('aria-expanded') !== 'true';
-    menuBtn.setAttribute('aria-expanded', String(open));
-    mobileMenu.classList.toggle('open', open);
-    mobileMenu.setAttribute('aria-hidden', String(!open));
-  }
-  menuBtn.addEventListener('click', () => toggleMobileMenu());
-  mobileMenu.querySelectorAll('a').forEach((link) => {
-    link.addEventListener('click', () => toggleMobileMenu(false));
-  });
+  // Low-end device detection for smooth frame rates
+  const cores = navigator.hardwareConcurrency || 4;
+  const mem = navigator.deviceMemory || 4;
+  const isLowEnd = cores <= 4 || mem <= 4 || /Android.*Mobile/i.test(navigator.userAgent);
+  const segScale = isLowEnd ? 0.55 : 1.0;
 
   // Synthesized Owl Hoot
   let audioCtx = null;
@@ -1109,34 +1399,33 @@
     playTone(400, 170, now + 0.26, 0.42, 0.24);
   }
 
-  // Procedural High-Res Textures matching the Owlest Logo Palette
   function buildPlumageTexture(maxAnisotropy) {
+    const size = isLowEnd ? 256 : 512;
     const canvas = document.createElement('canvas');
-    canvas.width = 512;
-    canvas.height = 512;
+    canvas.width = size;
+    canvas.height = size;
     const ctx = canvas.getContext('2d');
 
-    // Deep indigo -> vibrant violet -> bright magenta crown
-    const grad = ctx.createLinearGradient(0, 0, 0, 512);
+    const grad = ctx.createLinearGradient(0, 0, 0, size);
     grad.addColorStop(0.0, '#f472b6');
     grad.addColorStop(0.22, '#a855f7');
     grad.addColorStop(0.55, '#4c1d95');
     grad.addColorStop(0.85, '#1e0b4b');
     grad.addColorStop(1.0, '#11062b');
     ctx.fillStyle = grad;
-    ctx.fillRect(0, 0, 512, 512);
+    ctx.fillRect(0, 0, size, size);
 
-    // Soft painterly feather waves wrapped seamlessly horizontally
+    const scale = size / 512;
     for (let i = 0; i < 42; i++) {
-      const y = 40 + (i / 42) * 440;
-      const baseX = (Math.sin(i * 2.1) * 0.5 + 0.5) * 512;
-      [-512, 0, 512].forEach((offsetX) => {
+      const y = (40 + (i / 42) * 440) * scale;
+      const baseX = (Math.sin(i * 2.1) * 0.5 + 0.5) * size;
+      [-size, 0, size].forEach((offsetX) => {
         const x = baseX + offsetX;
-        const rg = ctx.createRadialGradient(x, y, 4, x, y, 65);
+        const rg = ctx.createRadialGradient(x, y, 4 * scale, x, y, 65 * scale);
         rg.addColorStop(0, i % 2 === 0 ? 'rgba(217, 70, 239, 0.22)' : 'rgba(17, 6, 43, 0.28)');
         rg.addColorStop(1, 'rgba(0, 0, 0, 0)');
         ctx.fillStyle = rg;
-        ctx.fillRect(0, 0, 512, 512);
+        ctx.fillRect(0, 0, size, size);
       });
     }
 
@@ -1148,19 +1437,21 @@
   }
 
   function buildIrisTexture(maxAnisotropy) {
+    const size = isLowEnd ? 256 : 512;
     const canvas = document.createElement('canvas');
-    canvas.width = 512;
-    canvas.height = 512;
+    canvas.width = size;
+    canvas.height = size;
     const ctx = canvas.getContext('2d');
+    const half = size / 2;
 
-    const grad = ctx.createRadialGradient(256, 256, 20, 256, 256, 240);
+    const grad = ctx.createRadialGradient(half, half, half * 0.08, half, half, half * 0.94);
     grad.addColorStop(0.0, '#ffffff');
     grad.addColorStop(0.32, '#f0abfc');
     grad.addColorStop(0.65, '#a855f7');
     grad.addColorStop(0.9, '#3b0764');
     grad.addColorStop(1.0, '#140429');
     ctx.fillStyle = grad;
-    ctx.fillRect(0, 0, 512, 512);
+    ctx.fillRect(0, 0, size, size);
 
     const tex = new THREE.CanvasTexture(canvas);
     tex.colorSpace = THREE.SRGBColorSpace;
@@ -1182,18 +1473,19 @@
     return new THREE.CanvasTexture(canvas);
   }
 
-  // Build Smooth, Zero-Sharp-Edges 3D Owlest Sculpture
   function createSmoothOwl(plumageTex, irisTex) {
     const group = new THREE.Group();
     const headGroup = new THREE.Group();
     headGroup.position.set(0, 0.72, 0.04);
+
+    const seg = (n) => Math.max(12, Math.round(n * segScale));
 
     const mat = {
       plumage: new THREE.MeshPhysicalMaterial({
         map: plumageTex,
         roughness: 0.48,
         metalness: 0.06,
-        clearcoat: 0.25,
+        clearcoat: isLowEnd ? 0 : 0.25,
         clearcoatRoughness: 0.35
       }),
       wing: new THREE.MeshPhysicalMaterial({
@@ -1201,20 +1493,20 @@
         color: 0xd8b4fe,
         roughness: 0.45,
         metalness: 0.08,
-        clearcoat: 0.3
+        clearcoat: isLowEnd ? 0 : 0.3
       }),
       pearl: new THREE.MeshPhysicalMaterial({
         color: 0xf8fafc,
         roughness: 0.38,
         metalness: 0.02,
-        clearcoat: 0.35,
+        clearcoat: isLowEnd ? 0 : 0.35,
         clearcoatRoughness: 0.25
       }),
       beak: new THREE.MeshPhysicalMaterial({
         color: 0xf97316,
         roughness: 0.25,
         metalness: 0.1,
-        clearcoat: 0.7,
+        clearcoat: isLowEnd ? 0.2 : 0.7,
         clearcoatRoughness: 0.15,
         emissive: new THREE.Color(0xea580c),
         emissiveIntensity: 0.14
@@ -1245,7 +1537,6 @@
       })
     };
 
-    // Smooth continuous body via spline curve + 96 radial segments
     const bodySpline = new THREE.SplineCurve([
       new THREE.Vector2(0.0, -1.02),
       new THREE.Vector2(0.42, -0.96),
@@ -1257,7 +1548,7 @@
       new THREE.Vector2(0.28, 1.32),
       new THREE.Vector2(0.0, 1.35)
     ]);
-    const bodyGeo = new THREE.LatheGeometry(bodySpline.getPoints(48), 96);
+    const bodyGeo = new THREE.LatheGeometry(bodySpline.getPoints(seg(48)), seg(96));
     const body = new THREE.Mesh(bodyGeo, mat.plumage);
     body.rotation.y = Math.PI;
     body.scale.set(1.0, 1.0, 0.92);
@@ -1265,16 +1556,14 @@
     body.receiveShadow = true;
     group.add(body);
 
-    // Smooth rounded pearl chest mask
-    const chest = new THREE.Mesh(new THREE.SphereGeometry(0.64, 64, 48), mat.pearl);
+    const chest = new THREE.Mesh(new THREE.SphereGeometry(0.64, seg(64), seg(48)), mat.pearl);
     chest.position.set(0, -0.22, 0.26);
     chest.scale.set(0.88, 1.18, 0.72);
     chest.castShadow = true;
     chest.receiveShadow = true;
     group.add(chest);
 
-    // Smooth rounded tail cushion (no sharp cone)
-    const tail = new THREE.Mesh(new THREE.SphereGeometry(0.34, 48, 36), mat.bark);
+    const tail = new THREE.Mesh(new THREE.SphereGeometry(0.34, seg(48), seg(36)), mat.bark);
     tail.position.set(0, -0.92, -0.45);
     tail.scale.set(1.15, 0.95, 0.55);
     tail.rotation.x = 0.45;
@@ -1283,7 +1572,6 @@
     const eyes = [];
     const upperLids = [];
 
-    // Continuous seamless brow sweep across both eyes
     const browCurve = new THREE.CatmullRomCurve3([
       new THREE.Vector3(-0.88, 0.56, 0.14),
       new THREE.Vector3(-0.62, 0.40, 0.44),
@@ -1293,13 +1581,12 @@
       new THREE.Vector3(0.62, 0.40, 0.44),
       new THREE.Vector3(0.88, 0.56, 0.14)
     ]);
-    const browTube = new THREE.Mesh(new THREE.TubeGeometry(browCurve, 72, 0.068, 24, false), mat.plumage);
+    const browTube = new THREE.Mesh(new THREE.TubeGeometry(browCurve, seg(72), 0.068, seg(24), false), mat.plumage);
     browTube.castShadow = true;
     headGroup.add(browTube);
 
     [-1, 1].forEach((side) => {
-      // Smooth rounded wings hugging the torso
-      const wing = new THREE.Mesh(new THREE.SphereGeometry(0.56, 64, 48), mat.wing);
+      const wing = new THREE.Mesh(new THREE.SphereGeometry(0.56, seg(64), seg(48)), mat.wing);
       wing.position.set(side * 0.72, -0.14, 0.0);
       wing.scale.set(0.42, 1.35, 0.82);
       wing.rotation.set(0.06, side * 0.18, side * -0.16);
@@ -1307,36 +1594,34 @@
       wing.receiveShadow = true;
       group.add(wing);
 
-      const browTip = new THREE.Mesh(new THREE.SphereGeometry(0.068, 24, 24), mat.plumage);
+      const browTip = new THREE.Mesh(new THREE.SphereGeometry(0.068, 20, 20), mat.plumage);
       browTip.position.set(side * 0.88, 0.56, 0.14);
       headGroup.add(browTip);
 
-      // Soft pearl facial disc under each eye
-      const cheek = new THREE.Mesh(new THREE.SphereGeometry(0.36, 48, 36), mat.pearl);
+      const cheek = new THREE.Mesh(new THREE.SphereGeometry(0.36, seg(48), seg(36)), mat.pearl);
       cheek.position.set(side * 0.28, -0.02, 0.52);
       cheek.scale.set(1.0, 1.0, 0.38);
       cheek.receiveShadow = true;
       headGroup.add(cheek);
 
-      // Eye assembly
       const eyePivot = new THREE.Group();
       eyePivot.position.set(side * 0.28, 0.02, 0.60);
 
-      const socketRing = new THREE.Mesh(new THREE.TorusGeometry(0.205, 0.028, 24, 64), mat.bark);
+      const socketRing = new THREE.Mesh(new THREE.TorusGeometry(0.205, 0.028, 18, seg(64)), mat.bark);
       socketRing.position.z = 0.02;
       eyePivot.add(socketRing);
 
-      const eyeball = new THREE.Mesh(new THREE.SphereGeometry(0.195, 64, 48), mat.iris);
+      const eyeball = new THREE.Mesh(new THREE.SphereGeometry(0.195, seg(64), seg(48)), mat.iris);
       eyeball.rotation.y = -Math.PI / 2;
       eyePivot.add(eyeball);
 
-      const pupil = new THREE.Mesh(new THREE.SphereGeometry(0.088, 32, 24), mat.pupil);
+      const pupil = new THREE.Mesh(new THREE.SphereGeometry(0.088, 24, 18), mat.pupil);
       pupil.position.z = 0.145;
       pupil.scale.set(1, 1, 0.6);
       eyePivot.add(pupil);
 
       const lid = new THREE.Mesh(
-        new THREE.SphereGeometry(0.214, 48, 32, 0, Math.PI * 2, 0, Math.PI * 0.56),
+        new THREE.SphereGeometry(0.214, seg(48), seg(32), 0, Math.PI * 2, 0, Math.PI * 0.56),
         mat.lid
       );
       lid.rotation.x = Math.PI * 0.42;
@@ -1346,17 +1631,15 @@
       eyes.push(eyePivot);
       upperLids.push(lid);
 
-      // Smooth rounded talons gripping the perch
       for (let t = -1; t <= 1; t++) {
-        const toe = new THREE.Mesh(new THREE.CapsuleGeometry(0.032, 0.08, 12, 20), mat.beak);
+        const toe = new THREE.Mesh(new THREE.CapsuleGeometry(0.032, 0.08, 10, 16), mat.beak);
         toe.position.set(side * 0.28 + t * 0.07, -0.99, 0.22);
         toe.rotation.x = Math.PI * 0.38;
         group.add(toe);
       }
     });
 
-    // Smooth rounded teardrop beak (zero sharp points!)
-    const beak = new THREE.Mesh(new THREE.SphereGeometry(0.11, 48, 36), mat.beak);
+    const beak = new THREE.Mesh(new THREE.SphereGeometry(0.11, seg(48), seg(36)), mat.beak);
     beak.position.set(0, -0.10, 0.72);
     beak.scale.set(0.82, 1.35, 0.85);
     beak.rotation.x = 0.35;
@@ -1365,7 +1648,6 @@
 
     group.add(headGroup);
 
-    // Smooth organic perch with rounded ends
     const perchCurve = new THREE.CatmullRomCurve3([
       new THREE.Vector3(-2.8, -1.20, -0.22),
       new THREE.Vector3(-1.1, -1.06, 0.08),
@@ -1373,13 +1655,13 @@
       new THREE.Vector3(1.2, -1.08, 0.02),
       new THREE.Vector3(2.8, -0.96, -0.26)
     ]);
-    const perch = new THREE.Mesh(new THREE.TubeGeometry(perchCurve, 96, 0.14, 32, false), mat.bark);
+    const perch = new THREE.Mesh(new THREE.TubeGeometry(perchCurve, seg(96), 0.14, seg(32), false), mat.bark);
     perch.castShadow = true;
     perch.receiveShadow = true;
     group.add(perch);
 
     [new THREE.Vector3(-2.8, -1.20, -0.22), new THREE.Vector3(2.8, -0.96, -0.26)].forEach((pos) => {
-      const cap = new THREE.Mesh(new THREE.SphereGeometry(0.14, 24, 24), mat.bark);
+      const cap = new THREE.Mesh(new THREE.SphereGeometry(0.14, 18, 18), mat.bark);
       cap.position.copy(pos);
       group.add(cap);
     });
@@ -1387,240 +1669,222 @@
     return { group, headGroup, eyes, upperLids, irisMat: mat.iris };
   }
 
-  // Scene Setup
-  const container = document.getElementById('owlCanvasWrap');
-  const owlScroll = document.querySelector('.owl-scroll');
-  const heroIntro = document.getElementById('heroIntro');
-  const scrollHint = document.getElementById('scrollHint');
-  const awakeCaption = document.getElementById('awakeCaption');
-  const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  try {
+    const scene = new THREE.Scene();
+    const camera = new THREE.PerspectiveCamera(40, container.clientWidth / container.clientHeight, 0.1, 100);
 
-  const scene = new THREE.Scene();
-  const camera = new THREE.PerspectiveCamera(40, container.clientWidth / container.clientHeight, 0.1, 100);
-
-  const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, powerPreference: 'high-performance' });
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
-  renderer.setSize(container.clientWidth, container.clientHeight);
-  renderer.outputColorSpace = THREE.SRGBColorSpace;
-  renderer.toneMapping = THREE.ACESFilmicToneMapping;
-  renderer.toneMappingExposure = 1.15;
-  renderer.shadowMap.enabled = true;
-  renderer.shadowMap.type = THREE.PCFSoftShadowMap;
-  container.appendChild(renderer.domElement);
-
-  // Studio Lights matching the violet/magenta/amber palette
-  const hemiLight = new THREE.HemisphereLight(0xe9d5ff, 0x16092e, 1.3);
-  const keyLight = new THREE.DirectionalLight(0xffffff, 2.1);
-  keyLight.position.set(-3.8, 5.2, 4.5);
-  keyLight.castShadow = true;
-  keyLight.shadow.mapSize.set(2048, 2048);
-  keyLight.shadow.camera.near = 1;
-  keyLight.shadow.camera.far = 20;
-  keyLight.shadow.bias = -0.0005;
-
-  const rimLight = new THREE.DirectionalLight(0xd946ef, 2.4);
-  rimLight.position.set(4.5, 2.2, -3.5);
-
-  const warmFill = new THREE.PointLight(0xf97316, 0.9, 10);
-  warmFill.position.set(0, -1.6, 2.4);
-
-  scene.add(hemiLight, keyLight, rimLight, warmFill);
-
-  const maxAniso = renderer.capabilities.getMaxAnisotropy();
-  const owl = createSmoothOwl(buildPlumageTexture(maxAniso), buildIrisTexture(maxAniso));
-  scene.add(owl.group);
-
-  // Soft violet firefly accents
-  const glowTex = buildGlowTexture();
-  const fireflyCount = 36;
-  const fireflyGeo = new THREE.BufferGeometry();
-  const fireflyPos = new Float32Array(fireflyCount * 3);
-  const fireflySeeds = [];
-
-  for (let i = 0; i < fireflyCount; i++) {
-    const x = (Math.random() - 0.5) * 9.0;
-    const y = (Math.random() - 0.4) * 5.0;
-    const z = (Math.random() - 0.5) * 3.5 - 0.5;
-    fireflyPos.set([x, y, z], i * 3);
-    fireflySeeds.push({ x, y, z, speed: 0.4 + Math.random() * 0.7, phase: Math.random() * Math.PI * 2 });
-  }
-  fireflyGeo.setAttribute('position', new THREE.BufferAttribute(fireflyPos, 3));
-
-  const fireflyMat = new THREE.PointsMaterial({
-    size: 0.2,
-    map: glowTex,
-    transparent: true,
-    opacity: 0,
-    depthWrite: false,
-    blending: THREE.AdditiveBlending
-  });
-  scene.add(new THREE.Points(fireflyGeo, fireflyMat));
-
-  function syncSceneTheme() {
-    const isDark = root.getAttribute('data-theme') === 'dark';
-    hemiLight.intensity = isDark ? 1.3 : 1.75;
-    keyLight.intensity = isDark ? 2.1 : 1.85;
-    rimLight.intensity = isDark ? 2.4 : 1.35;
-  }
-  syncSceneTheme();
-
-  themeToggle.addEventListener('click', () => {
-    const next = root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
-    root.setAttribute('data-theme', next);
-    localStorage.setItem('owlest-theme', next);
-    syncSceneTheme();
-  });
-
-  // Word-by-word Tagline Reveal
-  const taglineEl = document.getElementById('taglineReveal');
-  const taglineWords = (taglineEl.dataset.text || '').split(' ').map((word) => {
-    const span = document.createElement('span');
-    span.className = 'tagline-word';
-    span.textContent = word;
-    taglineEl.appendChild(span);
-    return span;
-  });
-
-  function updateTaglineReveal() {
-    if (reduceMotion) return;
-    const rect = taglineEl.getBoundingClientRect();
-    const vh = window.innerHeight;
-    const progress = clamp((vh * 0.85 - rect.top) / (vh * 0.45), 0, 1);
-    const activeCount = Math.floor(progress * taglineWords.length);
-    taglineWords.forEach((span, idx) => {
-      span.classList.toggle('active', idx < activeCount);
+    const renderer = new THREE.WebGLRenderer({
+      antialias: true,
+      alpha: true,
+      powerPreference: isLowEnd ? 'default' : 'high-performance'
     });
-  }
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, isLowEnd ? 1.25 : 2));
+    renderer.setSize(container.clientWidth, container.clientHeight);
+    renderer.outputColorSpace = THREE.SRGBColorSpace;
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.15;
+    renderer.shadowMap.enabled = cores > 2;
+    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+    container.appendChild(renderer.domElement);
 
-  // Scroll, Pointer & Damped Loop
-  let targetScroll = 0;
-  let smoothScroll = 0;
-  let eyesWereOpen = false;
-  let blinkTimer = 0;
-  let pointerX = 0;
-  let pointerY = 0;
-  let headTargetX = 0;
-  let headTargetY = 0;
-  let scrollTicking = false;
-
-  window.addEventListener('pointermove', (e) => {
-    pointerX = (e.clientX / window.innerWidth) * 2 - 1;
-    pointerY = (e.clientY / window.innerHeight) * 2 - 1;
-  }, { passive: true });
-
-  function updateScrollTarget() {
-    const rect = owlScroll.getBoundingClientRect();
-    const total = Math.max(owlScroll.offsetHeight - window.innerHeight, 1);
-    targetScroll = clamp(-rect.top, 0, total) / total;
-    updateTaglineReveal();
-    scrollTicking = false;
-  }
-
-  window.addEventListener('scroll', () => {
-    if (!scrollTicking) {
-      requestAnimationFrame(updateScrollTarget);
-      scrollTicking = true;
-    }
-  }, { passive: true });
-
-  function handleResize() {
-    const w = container.clientWidth;
-    const h = container.clientHeight;
-    const isDesktop = window.innerWidth >= 860;
-    camera.aspect = w / h;
-    camera.updateProjectionMatrix();
-    renderer.setSize(w, h);
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
-
-    owl.group.position.x = isDesktop ? 1.85 : 0;
-    owl.group.scale.setScalar(isDesktop ? 1.0 : 0.72);
-  }
-
-  window.addEventListener('resize', handleResize);
-  updateScrollTarget();
-  handleResize();
-
-  const clock = new THREE.Clock();
-
-  function animate() {
-    requestAnimationFrame(animate);
-    const delta = Math.min(clock.getDelta(), 0.05);
-    const elapsed = clock.elapsedTime;
-
-    smoothScroll = reduceMotion ? 0 : lerp(smoothScroll, targetScroll, 1 - Math.exp(-8 * delta));
-    const t = smoothstep(smoothScroll);
-    const isDesktop = window.innerWidth >= 860;
-
-    heroIntro.style.opacity = clamp(1 - smoothScroll * 3.8, 0, 1);
-    heroIntro.style.transform = `translateY(${(-smoothScroll * 24).toFixed(1)}px)`;
-    scrollHint.style.opacity = clamp(1 - smoothScroll * 4.5, 0, 1);
-
-    const isAwake = smoothScroll > 0.80;
-    if (isAwake && !eyesWereOpen) playHoot();
-    eyesWereOpen = isAwake;
-    awakeCaption.classList.toggle('show', smoothScroll > 0.86);
-
-    const baseOwlY = isDesktop ? 0.0 : -1.22;
-    owl.group.position.y = baseOwlY + Math.sin(elapsed * 1.4) * 0.025;
-
-    const targetX = isDesktop ? 1.85 : 0;
-    const startCamY = isDesktop ? 0.22 : 0.40;
-    const endCamY = baseOwlY + (isDesktop ? 0.78 : 0.56);
-    const startLookY = isDesktop ? 0.12 : 0.25;
-    const endLookY = baseOwlY + (isDesktop ? 0.74 : 0.52);
-
-    camera.position.set(
-      lerp(0, targetX, t),
-      lerp(startCamY, endCamY, t),
-      lerp(isDesktop ? 6.4 : 7.8, isDesktop ? 2.75 : 3.05, t)
-    );
-    camera.lookAt(camera.position.x, lerp(startLookY, endLookY, t), 0.35);
-
-    const awakeAmount = clamp((smoothScroll - 0.68) / 0.18, 0, 1);
-    let blinkFactor = 0;
-    if (awakeAmount > 0.95) {
-      blinkTimer += delta;
-      if (blinkTimer > 4.2) {
-        const b = blinkTimer - 4.2;
-        if (b < 0.18) blinkFactor = Math.sin((b / 0.18) * Math.PI);
-        else blinkTimer = 0;
-      }
+    const hemiLight = new THREE.HemisphereLight(0xe9d5ff, 0x16092e, 1.3);
+    const keyLight = new THREE.DirectionalLight(0xffffff, 2.1);
+    keyLight.position.set(-3.8, 5.2, 4.5);
+    if (cores > 2) {
+      keyLight.castShadow = true;
+      keyLight.shadow.mapSize.set(isLowEnd ? 1024 : 2048, isLowEnd ? 1024 : 2048);
+      keyLight.shadow.camera.near = 1;
+      keyLight.shadow.camera.far = 20;
+      keyLight.shadow.bias = -0.0005;
     }
 
-    const lidAngle = lerp(Math.PI * 0.42, -Math.PI * 0.14, awakeAmount * (1 - blinkFactor));
-    owl.upperLids.forEach((lid) => { lid.rotation.x = lidAngle; });
-    owl.irisMat.emissiveIntensity = lerp(0.18, 0.55, awakeAmount);
+    const rimLight = new THREE.DirectionalLight(0xd946ef, 2.4);
+    rimLight.position.set(4.5, 2.2, -3.5);
 
-    const trackWeight = awakeAmount * 0.35;
-    headTargetY = lerp(headTargetY, pointerX * trackWeight, 0.08);
-    headTargetX = lerp(headTargetX, pointerY * trackWeight * 0.6, 0.08);
-    owl.headGroup.rotation.set(headTargetX, headTargetY, 0);
-    owl.eyes.forEach((eye) => { eye.rotation.set(headTargetX * 0.5, headTargetY * 0.5, 0); });
+    const warmFill = new THREE.PointLight(0xf97316, 0.9, 10);
+    warmFill.position.set(0, -1.6, 2.4);
 
-    const positions = fireflyGeo.attributes.position.array;
+    scene.add(hemiLight, keyLight, rimLight, warmFill);
+
+    const maxAniso = Math.min(renderer.capabilities.getMaxAnisotropy(), isLowEnd ? 2 : 8);
+    const owl = createSmoothOwl(buildPlumageTexture(maxAniso), buildIrisTexture(maxAniso));
+    scene.add(owl.group);
+
+    const glowTex = buildGlowTexture();
+    const fireflyCount = isLowEnd ? 20 : 36;
+    const fireflyGeo = new THREE.BufferGeometry();
+    const fireflyPos = new Float32Array(fireflyCount * 3);
+    const fireflySeeds = [];
+
     for (let i = 0; i < fireflyCount; i++) {
-      const s = fireflySeeds[i];
-      positions[i * 3] = s.x + Math.sin(elapsed * s.speed + s.phase) * 0.25;
-      positions[i * 3 + 1] = s.y + Math.cos(elapsed * s.speed * 0.8 + s.phase) * 0.2;
+      const x = (Math.random() - 0.5) * 9.0;
+      const y = (Math.random() - 0.4) * 5.0;
+      const z = (Math.random() - 0.5) * 3.5 - 0.5;
+      fireflyPos.set([x, y, z], i * 3);
+      fireflySeeds.push({ x, y, z, speed: 0.4 + Math.random() * 0.7, phase: Math.random() * Math.PI * 2 });
     }
-    fireflyGeo.attributes.position.needsUpdate = true;
-    fireflyMat.opacity = clamp((smoothScroll - 0.15) * 2.0, 0, 0.8);
+    fireflyGeo.setAttribute('position', new THREE.BufferAttribute(fireflyPos, 3));
 
-    renderer.render(scene, camera);
-  }
-  animate();
-
-  // Section scroll reveals
-  const reveals = document.querySelectorAll('.reveal');
-  const observer = new IntersectionObserver((entries) => {
-    entries.forEach((entry) => {
-      if (entry.isIntersecting) {
-        entry.target.classList.add('in');
-        observer.unobserve(entry.target);
-      }
+    const fireflyMat = new THREE.PointsMaterial({
+      size: 0.2,
+      map: glowTex,
+      transparent: true,
+      opacity: 0,
+      depthWrite: false,
+      blending: THREE.AdditiveBlending
     });
-  }, { threshold: 0.14 });
-  reveals.forEach((el) => observer.observe(el));
+    scene.add(new THREE.Points(fireflyGeo, fireflyMat));
+
+    function syncSceneTheme() {
+      const isDark = root.getAttribute('data-theme') === 'dark';
+      hemiLight.intensity = isDark ? 1.3 : 1.75;
+      keyLight.intensity = isDark ? 2.1 : 1.85;
+      rimLight.intensity = isDark ? 2.4 : 1.35;
+    }
+    syncSceneTheme();
+    window.addEventListener('owlest:theme-change', syncSceneTheme);
+
+    let targetScroll = 0;
+    let smoothScroll = 0;
+    let eyesWereOpen = false;
+    let blinkTimer = 0;
+    let pointerX = 0;
+    let pointerY = 0;
+    let headTargetX = 0;
+    let headTargetY = 0;
+    let scrollTicking = false;
+    let heroVisible = true;
+    let firstFrameSent = false;
+
+    window.addEventListener('pointermove', (e) => {
+      pointerX = (e.clientX / window.innerWidth) * 2 - 1;
+      pointerY = (e.clientY / window.innerHeight) * 2 - 1;
+    }, { passive: true });
+
+    function updateScrollTarget() {
+      const rect = owlScroll.getBoundingClientRect();
+      const total = Math.max(owlScroll.offsetHeight - window.innerHeight, 1);
+      targetScroll = clamp(-rect.top, 0, total) / total;
+      scrollTicking = false;
+    }
+
+    window.addEventListener('scroll', () => {
+      if (!scrollTicking) {
+        requestAnimationFrame(updateScrollTarget);
+        scrollTicking = true;
+      }
+    }, { passive: true });
+
+    function handleResize() {
+      const w = container.clientWidth;
+      const h = container.clientHeight;
+      const isDesktop = window.innerWidth >= 860;
+      camera.aspect = w / h;
+      camera.updateProjectionMatrix();
+      renderer.setSize(w, h);
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio, isLowEnd ? 1.25 : 2));
+
+      owl.group.position.x = isDesktop ? 1.85 : 0;
+      owl.group.scale.setScalar(isDesktop ? 1.0 : 0.72);
+    }
+
+    window.addEventListener('resize', handleResize);
+    updateScrollTarget();
+    handleResize();
+
+    const clock = new THREE.Clock();
+    let rafId = null;
+
+    function animate() {
+      if (!heroVisible) {
+        rafId = null;
+        return;
+      }
+      rafId = requestAnimationFrame(animate);
+      const delta = Math.min(clock.getDelta(), 0.05);
+      const elapsed = clock.elapsedTime;
+
+      smoothScroll = reduceMotion ? 0 : lerp(smoothScroll, targetScroll, 1 - Math.exp(-8 * delta));
+      const t = smoothstep(smoothScroll);
+      const isDesktop = window.innerWidth >= 860;
+
+      heroIntro.style.opacity = clamp(1 - smoothScroll * 3.8, 0, 1);
+      heroIntro.style.transform = `translateY(${(-smoothScroll * 24).toFixed(1)}px)`;
+      scrollHint.style.opacity = clamp(1 - smoothScroll * 4.5, 0, 1);
+
+      const isAwake = smoothScroll > 0.80;
+      if (isAwake && !eyesWereOpen) playHoot();
+      eyesWereOpen = isAwake;
+      awakeCaption.classList.toggle('show', smoothScroll > 0.86);
+
+      const baseOwlY = isDesktop ? 0.0 : -1.22;
+      owl.group.position.y = baseOwlY + Math.sin(elapsed * 1.4) * 0.025;
+
+      const targetX = isDesktop ? 1.85 : 0;
+      const startCamY = isDesktop ? 0.22 : 0.40;
+      const endCamY = baseOwlY + (isDesktop ? 0.78 : 0.56);
+      const startLookY = isDesktop ? 0.12 : 0.25;
+      const endLookY = baseOwlY + (isDesktop ? 0.74 : 0.52);
+
+      camera.position.set(
+        lerp(0, targetX, t),
+        lerp(startCamY, endCamY, t),
+        lerp(isDesktop ? 6.4 : 7.8, isDesktop ? 2.75 : 3.05, t)
+      );
+      camera.lookAt(camera.position.x, lerp(startLookY, endLookY, t), 0.35);
+
+      const awakeAmount = clamp((smoothScroll - 0.68) / 0.18, 0, 1);
+      let blinkFactor = 0;
+      if (awakeAmount > 0.95) {
+        blinkTimer += delta;
+        if (blinkTimer > 4.2) {
+          const b = blinkTimer - 4.2;
+          if (b < 0.18) blinkFactor = Math.sin((b / 0.18) * Math.PI);
+          else blinkTimer = 0;
+        }
+      }
+
+      const lidAngle = lerp(Math.PI * 0.42, -Math.PI * 0.14, awakeAmount * (1 - blinkFactor));
+      owl.upperLids.forEach((lid) => { lid.rotation.x = lidAngle; });
+      owl.irisMat.emissiveIntensity = lerp(0.18, 0.55, awakeAmount);
+
+      const trackWeight = awakeAmount * 0.35;
+      headTargetY = lerp(headTargetY, pointerX * trackWeight, 0.08);
+      headTargetX = lerp(headTargetX, pointerY * trackWeight * 0.6, 0.08);
+      owl.headGroup.rotation.set(headTargetX, headTargetY, 0);
+      owl.eyes.forEach((eye) => { eye.rotation.set(headTargetX * 0.5, headTargetY * 0.5, 0); });
+
+      const positions = fireflyGeo.attributes.position.array;
+      for (let i = 0; i < fireflyCount; i++) {
+        const s = fireflySeeds[i];
+        positions[i * 3] = s.x + Math.sin(elapsed * s.speed + s.phase) * 0.25;
+        positions[i * 3 + 1] = s.y + Math.cos(elapsed * s.speed * 0.8 + s.phase) * 0.2;
+      }
+      fireflyGeo.attributes.position.needsUpdate = true;
+      fireflyMat.opacity = clamp((smoothScroll - 0.15) * 2.0, 0, 0.8);
+
+      renderer.render(scene, camera);
+      if (!firstFrameSent) {
+        firstFrameSent = true;
+        window.dispatchEvent(new CustomEvent('owlest:scene-ready'));
+      }
+    }
+
+    // Pause 3D render loop when scrolled past hero to save low-end GPU/battery
+    const heroObserver = new IntersectionObserver((entries) => {
+      heroVisible = entries[0].isIntersecting;
+      if (heroVisible && !rafId) {
+        clock.getDelta();
+        animate();
+      }
+    }, { threshold: 0.01 });
+    heroObserver.observe(owlScroll);
+
+    animate();
+  } catch (err) {
+    if (window.__showOwlFallback) window.__showOwlFallback();
+    window.dispatchEvent(new CustomEvent('owlest:scene-ready'));
+  }
 </script>
 
 </body>
