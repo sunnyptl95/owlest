@@ -373,7 +373,7 @@
   /* 3D Hero Stage */
   .owl-scroll {
     position: relative;
-    height: 240vh;
+    height: 215vh;
   }
 
   .owl-sticky {
@@ -390,6 +390,7 @@
     position: absolute;
     inset: 0;
     z-index: 1;
+    cursor: pointer;
   }
 
   #owlCanvasWrap canvas {
@@ -483,11 +484,20 @@
     left: max(32px, calc((100vw - 1200px) / 2 + 32px));
     z-index: 5;
     color: var(--ink-muted);
-    display: flex;
+    display: inline-flex;
     align-items: center;
     gap: 12px;
-    pointer-events: none;
+    background: none;
+    border: none;
+    padding: 6px 0;
+    font: inherit;
+    cursor: pointer;
+    pointer-events: auto;
+    transition: color 220ms var(--ease-base), transform 180ms var(--ease-base);
   }
+  .scroll-hint:hover { color: var(--ink); }
+  .scroll-hint:active { transform: scale(0.98); }
+  .scroll-hint.is-hidden { pointer-events: none; }
 
   .scroll-hint .stem {
     width: 1px;
@@ -874,6 +884,7 @@
     .menu-btn { display: inline-flex; }
     .wrap { padding: 0 16px; }
     .owl-overlay { padding: 80px 16px 0; }
+    .owl-scroll { height: 195vh; }
     .scroll-hint { left: 16px; bottom: 24px; }
     .heading-1 { font-size: 36px; line-height: 40px; }
     .heading-2 { font-size: 30px; line-height: 36px; }
@@ -971,7 +982,7 @@
         </div>
       </div>
 
-      <div class="scroll-hint caption-1" id="scrollHint"><span class="stem"></span> Scroll to wake her up</div>
+      <button type="button" class="scroll-hint caption-1" id="scrollHint"><span class="stem"></span> Scroll or tap to wake her up</button>
       <div class="awake-caption heading-4" id="awakeCaption">Always watching.</div>
     </div>
   </div>
@@ -1755,6 +1766,41 @@
     let scrollTicking = false;
     let heroVisible = true;
     let firstFrameSent = false;
+    let sceneReadyTime = null;
+    let tapStartX = 0;
+    let tapStartY = 0;
+
+    function scrollToOwlWake() {
+      unlockAudio();
+      const total = Math.max(owlScroll.offsetHeight - window.innerHeight, 1);
+      const wakeScrollY = owlScroll.offsetTop + total * 0.72;
+      window.scrollTo({
+        top: wakeScrollY,
+        behavior: reduceMotion ? 'auto' : 'smooth'
+      });
+    }
+
+    if (scrollHint) {
+      scrollHint.addEventListener('click', scrollToOwlWake);
+    }
+
+    container.addEventListener('pointerdown', (e) => {
+      tapStartX = e.clientX;
+      tapStartY = e.clientY;
+    }, { passive: true });
+
+    container.addEventListener('pointerup', (e) => {
+      const dx = Math.abs(e.clientX - tapStartX);
+      const dy = Math.abs(e.clientY - tapStartY);
+      if (dx > 8 || dy > 8) return;
+      unlockAudio();
+      if (targetScroll < 0.45) {
+        scrollToOwlWake();
+      } else {
+        playHoot();
+        blinkTimer = 4.21;
+      }
+    }, { passive: true });
 
     window.addEventListener('pointermove', (e) => {
       pointerX = (e.clientX / window.innerWidth) * 2 - 1;
@@ -1804,18 +1850,20 @@
       const delta = Math.min(clock.getDelta(), 0.05);
       const elapsed = clock.elapsedTime;
 
-      smoothScroll = reduceMotion ? 0 : lerp(smoothScroll, targetScroll, 1 - Math.exp(-8 * delta));
-      const t = smoothstep(smoothScroll);
+      smoothScroll = reduceMotion ? 0 : lerp(smoothScroll, targetScroll, 1 - Math.exp(-12 * delta));
+      const zoomT = smoothstep(clamp(smoothScroll / 0.62, 0, 1));
       const isDesktop = window.innerWidth >= 860;
 
-      heroIntro.style.opacity = clamp(1 - smoothScroll * 3.8, 0, 1);
+      heroIntro.style.opacity = clamp(1 - smoothScroll * 4.2, 0, 1);
       heroIntro.style.transform = `translateY(${(-smoothScroll * 24).toFixed(1)}px)`;
-      scrollHint.style.opacity = clamp(1 - smoothScroll * 4.5, 0, 1);
+      const hintOpacity = clamp(1 - smoothScroll * 4.8, 0, 1);
+      scrollHint.style.opacity = hintOpacity;
+      scrollHint.classList.toggle('is-hidden', hintOpacity < 0.08);
 
-      const isAwake = smoothScroll > 0.80;
+      const isAwake = smoothScroll > 0.50;
       if (isAwake && !eyesWereOpen) playHoot();
       eyesWereOpen = isAwake;
-      awakeCaption.classList.toggle('show', smoothScroll > 0.86);
+      awakeCaption.classList.toggle('show', smoothScroll > 0.52);
 
       const baseOwlY = isDesktop ? 0.0 : -1.22;
       owl.group.position.y = baseOwlY + Math.sin(elapsed * 1.4) * 0.025;
@@ -1827,15 +1875,24 @@
       const endLookY = baseOwlY + (isDesktop ? 0.74 : 0.52);
 
       camera.position.set(
-        lerp(0, targetX, t),
-        lerp(startCamY, endCamY, t),
-        lerp(isDesktop ? 6.4 : 7.8, isDesktop ? 2.75 : 3.05, t)
+        lerp(0, targetX, zoomT),
+        lerp(startCamY, endCamY, zoomT),
+        lerp(isDesktop ? 6.4 : 7.8, isDesktop ? 2.75 : 3.05, zoomT)
       );
-      camera.lookAt(camera.position.x, lerp(startLookY, endLookY, t), 0.35);
+      camera.lookAt(camera.position.x, lerp(startLookY, endLookY, zoomT), 0.35);
 
-      const awakeAmount = clamp((smoothScroll - 0.68) / 0.18, 0, 1);
+      const scrollAwake = clamp((smoothScroll - 0.28) / 0.26, 0, 1);
+      let peekAmount = 0;
+      if (!reduceMotion && sceneReadyTime !== null && smoothScroll < 0.08) {
+        const sinceReady = elapsed - sceneReadyTime;
+        if (sinceReady > 1.1 && sinceReady < 2.7) {
+          peekAmount = Math.sin(((sinceReady - 1.1) / 1.6) * Math.PI);
+        }
+      }
+      const awakeAmount = Math.max(scrollAwake, peekAmount * 0.58);
+
       let blinkFactor = 0;
-      if (awakeAmount > 0.95) {
+      if (scrollAwake > 0.95) {
         blinkTimer += delta;
         if (blinkTimer > 4.2) {
           const b = blinkTimer - 4.2;
@@ -1848,10 +1905,12 @@
       owl.upperLids.forEach((lid) => { lid.rotation.x = lidAngle; });
       owl.irisMat.emissiveIntensity = lerp(0.18, 0.55, awakeAmount);
 
-      const trackWeight = awakeAmount * 0.35;
-      headTargetY = lerp(headTargetY, pointerX * trackWeight, 0.08);
-      headTargetX = lerp(headTargetX, pointerY * trackWeight * 0.6, 0.08);
-      owl.headGroup.rotation.set(headTargetX, headTargetY, 0);
+      const trackWeight = scrollAwake * 0.35;
+      const desiredYaw = pointerX * trackWeight + peekAmount * 0.12;
+      const desiredPitch = pointerY * trackWeight * 0.6 - peekAmount * 0.04;
+      headTargetY = lerp(headTargetY, desiredYaw, 0.09);
+      headTargetX = lerp(headTargetX, desiredPitch, 0.09);
+      owl.headGroup.rotation.set(headTargetX, headTargetY, -peekAmount * 0.08);
       owl.eyes.forEach((eye) => { eye.rotation.set(headTargetX * 0.5, headTargetY * 0.5, 0); });
 
       const positions = fireflyGeo.attributes.position.array;
@@ -1861,11 +1920,12 @@
         positions[i * 3 + 1] = s.y + Math.cos(elapsed * s.speed * 0.8 + s.phase) * 0.2;
       }
       fireflyGeo.attributes.position.needsUpdate = true;
-      fireflyMat.opacity = clamp((smoothScroll - 0.15) * 2.0, 0, 0.8);
+      fireflyMat.opacity = clamp((smoothScroll - 0.12) * 2.4, 0, 0.8);
 
       renderer.render(scene, camera);
       if (!firstFrameSent) {
         firstFrameSent = true;
+        sceneReadyTime = elapsed;
         window.dispatchEvent(new CustomEvent('owlest:scene-ready'));
       }
     }
