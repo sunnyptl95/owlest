@@ -842,7 +842,7 @@
     border-color: var(--accent);
     background: var(--surface-hover);
     color: var(--accent);
-    transform: translateY(-2px);
+    transform: translateY(-10px);
   }
   .social-icon-btn:active { transform: scale(0.98); }
 
@@ -901,7 +901,63 @@
     .ring-arc-outer, .ring-arc-inner, .preloader-emblem { animation: none; stroke-dashoffset: 0; }
     .preloader { transition: opacity 250ms var(--ease-base); transform: none !important; }
   }
-</style>
+
+  /* In-page feedback accordion */
+  .foot-contact-actions { position: relative; display: flex; flex-direction: column; align-items: center; gap: 14px; }
+  .feedback-widget { width: min(460px,100%); display: grid; justify-items: center; gap: 0; font-family: 'Manrope',system-ui,sans-serif; }
+  .feedback-fab { position: relative; min-height: 54px; display: inline-flex; align-items: center; gap: 10px; padding: 0 20px; border: 0; border-radius: 999px; background: linear-gradient(115deg,var(--accent),#a855f7 58%,var(--amber)); color: #fff; font: inherit; font-weight: 700; cursor: pointer; box-shadow: 0 10px 28px color-mix(in srgb,var(--accent) 32%,transparent); animation: feedbackBob 3.2s ease-in-out infinite; transition: transform 220ms var(--ease-base),box-shadow 220ms ease,opacity 180ms ease,visibility 180ms ease; }
+  .feedback-fab::before { position: absolute; z-index: -1; inset: -5px; border: 1px solid color-mix(in srgb,var(--accent) 48%,transparent); border-radius: inherit; content: ""; animation: feedbackRipple 2.8s ease-out infinite; pointer-events: none; }
+  .feedback-fab:hover, .feedback-fab:focus-visible { transform: translateY(-2px) scale(1.02); animation-play-state: paused; box-shadow: 0 14px 34px color-mix(in srgb,var(--accent) 42%,transparent); }
+  .feedback-fab-icon { width: 22px; height: 22px; display: grid; place-items: center; }
+  .feedback-fab-icon svg { display: block; }
+  @keyframes feedbackBob { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-4px); } }
+  @keyframes feedbackRipple { 0% { opacity: .65; transform: scale(.94); } 80%,100% { opacity: 0; transform: scale(1.16); } }
+  .feedback-popover { position: relative; width: 100%; max-height: 0; overflow: hidden; padding: 0 19px; border: 0 solid transparent; border-radius: 18px; background: var(--surface); color: var(--ink); box-shadow: 0 18px 46px rgba(0,0,0,.11); opacity: 0; visibility: hidden; pointer-events: none; transform: translateY(-8px); transition: max-height 420ms var(--ease-base),opacity 220ms ease,visibility 220ms ease,transform 320ms var(--ease-base),padding 320ms var(--ease-base),margin 320ms var(--ease-base),border-width 320ms ease; }
+  .feedback-widget.is-open .feedback-popover { max-height: 720px; margin-top: 14px; padding: 22px 19px 19px; border-width: 1px; border-color: var(--line-strong); opacity: 1; visibility: visible; pointer-events: auto; transform: translateY(0); }
+  .feedback-widget.is-open .feedback-fab { max-height: 0; min-height: 0; margin: 0; padding-top: 0; padding-bottom: 0; opacity: 0; visibility: hidden; pointer-events: none; transform: scale(.85); animation: none; overflow: hidden; }
+  .feedback-popover::before { position: absolute; top: 0; left: 22px; right: 22px; height: 3px; border-radius: 0 0 4px 4px; content: ""; background: linear-gradient(90deg,var(--accent),var(--amber)); }
+  .feedback-popover-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 14px; margin-bottom: 16px; }
+  .feedback-eyebrow { margin-bottom: 5px; color: var(--accent); }
+  .feedback-intro { margin-top: 3px; color: var(--ink-soft); }
+  .feedback-close { width: 38px; height: 38px; flex: 0 0 auto; display: grid; place-items: center; padding: 0; border: 1px solid var(--line); border-radius: 12px; background: var(--bg-alt); color: var(--ink-soft); cursor: pointer; transition: color 180ms ease,background-color 180ms ease,transform 180ms var(--ease-base); }
+  .feedback-close:hover { color: var(--accent); background: var(--surface-hover); transform: rotate(90deg); }
+  .feedback-fields { display: grid; grid-template-columns: 1fr; gap: 12px; }
+  .feedback-field { min-width: 0; display: flex; flex-direction: column; gap: 6px; }
+  .feedback-label { color: var(--ink-soft); }
+  .feedback-input { width: 100%; min-height: 44px; padding: 9px 12px; border: 1px solid var(--line-strong); border-radius: 11px; background: var(--bg-alt); color: var(--ink); font: inherit; line-height: 22px; transition: border-color 180ms ease,box-shadow 180ms ease,background-color 180ms ease; }
+  .feedback-input::placeholder { color: var(--ink-muted); }
+  .feedback-input:hover { border-color: var(--accent); }
+  .feedback-input:focus { outline: none; border-color: var(--accent); background: var(--surface); box-shadow: 0 0 0 3px color-mix(in srgb,var(--accent) 16%,transparent); }
+  .feedback-textarea { min-height: 92px; resize: vertical; }
+  .feedback-actions { display: flex; flex-direction: column; align-items: stretch; gap: 12px; margin-top: 14px; }
+  .feedback-privacy { color: var(--ink-muted); }
+  .feedback-submit { position: relative; min-height: 46px; display: inline-flex; align-items: center; justify-content: center; gap: 9px; padding: 10px 16px; border: 0; border-radius: 12px; background: var(--accent); color: #fff; font: inherit; font-weight: 700; cursor: pointer; box-shadow: 0 7px 16px color-mix(in srgb,var(--accent) 22%,transparent); transition: transform 200ms var(--ease-base),background-color 200ms ease,opacity 180ms ease; }
+  .feedback-submit:hover:not(:disabled) { transform: translateY(-2px); background: var(--amber); }
+  .feedback-submit:disabled { cursor: wait; opacity: .8; }
+  .feedback-spinner { display: inline-block; width: 0; height: 0; opacity: 0; border: 0 solid rgba(255,255,255,.45); border-radius: 50%; transition: width 180ms ease,height 180ms ease,opacity 180ms ease,border-width 180ms ease; }
+  .feedback-submit[aria-busy="true"] .feedback-spinner { width: 16px; height: 16px; opacity: 1; border-width: 2px; border-top-color: #fff; animation: feedbackSpin 700ms linear infinite; }
+  .feedback-submit[aria-busy="true"] .feedback-send-icon { opacity: 0; }
+  .feedback-check-icon { position: absolute; right: 16px; opacity: 0; transform: scale(.6) rotate(-20deg); transition: opacity 180ms ease,transform 260ms var(--ease-base); }
+  .feedback-submit[data-state="success"] { background: #16803c; }
+  .feedback-submit[data-state="success"] .feedback-send-icon { opacity: 0; }
+  .feedback-submit[data-state="success"] .feedback-check-icon { opacity: 1; transform: scale(1) rotate(0); }
+  @keyframes feedbackSpin { to { transform: rotate(360deg); } }
+  .feedback-status { min-height: 20px; margin-top: 9px; color: var(--ink-soft); }
+  .feedback-status[data-state="error"] { color: #b42318; }
+  html[data-theme="dark"] .feedback-status[data-state="error"] { color: #fda29b; }
+  .feedback-fallback { display: inline-block; margin-top: 3px; color: var(--accent); text-underline-offset: 3px; }
+  .feedback-fallback[hidden] { display: none; }
+  .feedback-honeypot { position: absolute !important; left: -10000px !important; width: 1px !important; height: 1px !important; overflow: hidden !important; }
+  .feedback-toast { position: absolute; right: 0; bottom: calc(100% + 12px); display: flex; align-items: center; gap: 9px; padding: 11px 15px; border: 1px solid var(--line); border-radius: 14px; background: var(--surface); color: var(--ink); box-shadow: 0 10px 28px rgba(0,0,0,.16); font-size: 14px; font-weight: 700; white-space: nowrap; opacity: 0; visibility: hidden; transform: translateY(7px); transition: opacity 180ms ease,visibility 180ms ease,transform 220ms var(--ease-base); }
+  .feedback-toast.is-visible { opacity: 1; visibility: visible; transform: translateY(0); }
+  .feedback-toast-icon { width: 21px; height: 21px; display: grid; place-items: center; border-radius: 50%; background: #16803c; color: white; }
+  @media (max-width: 520px) { .foot-contact-actions { align-items: stretch; } .feedback-widget { width: 100%; } .feedback-popover { padding-right: 15px; padding-left: 15px; } .feedback-widget.is-open .feedback-popover { padding: 20px 15px 16px; } }
+  /* Keep the footer contact column on the right; expand the form below its trigger. */
+  .foot-contact-actions { align-items: flex-end; }
+  .foot-links { align-self: flex-end; }
+  .feedback-widget { width: min(460px,100%); justify-items: end; }
+  .feedback-fab { justify-self: end; }
+  @media (max-width: 520px) { .foot-contact-actions { align-items: stretch; } .foot-links { align-self: flex-end; } .feedback-widget { width: 100%; justify-items: end; } }  @media (prefers-reduced-motion: reduce) { .feedback-fab, .feedback-fab::before { animation: none; } .feedback-widget *, .feedback-widget *::before { scroll-behavior: auto; transition-duration: .01ms !important; } }</style>
 </head>
 <body>
 
@@ -998,6 +1054,7 @@
 
       <div class="portfolio-grid">
         <article class="project-card featured">
+        <!-- <article class="project-card"> -->
           <div class="project-content">
             <div>
               <div class="project-top">
@@ -1080,6 +1137,7 @@
         </article>
 
         <article class="project-card featured">
+        <!-- <article class="project-card"> -->
           <div class="project-content">
             <div>
               <div class="project-top">
@@ -1195,7 +1253,8 @@
         <h2 class="heading-2 foot-heading">Want to talk or build something together?</h2>
         <p class="body-3 foot-support">Open to feedback, collaborations, and interesting side projects. Reach out through any channel on the right.</p>
       </div>
-      <div class="foot-links">
+      <div class="foot-contact-actions">
+        <div class="foot-links">
         <a href="mailto:mremojiii05@gmail.com" class="social-icon-btn" aria-label="Send email" title="Email">
           <svg width="22" height="22" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M224,48H32a8,8,0,0,0-8,8V192a16,16,0,0,0,16,16H216a16,16,0,0,0,16-16V56A8,8,0,0,0,224,48ZM203.43,64,128,133.15,52.57,64ZM216,192H40V74.19l82.59,75.71a8,8,0,0,0,10.82,0L216,74.19V192Z"/></svg>
         </a>
@@ -1206,8 +1265,26 @@
           <svg width="22" height="22" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M208.31,75.68A59.78,59.78,0,0,0,202.93,28,8,8,0,0,0,196,24a59.75,59.75,0,0,0-48,24H124A59.75,59.75,0,0,0,76,24a8,8,0,0,0-6.93,4,59.78,59.78,0,0,0-5.38,47.68A58.14,58.14,0,0,0,56,104v8a56.06,56.06,0,0,0,48.44,55.47A39.8,39.8,0,0,0,96,192v8H72a24,24,0,0,1-24-24A40,40,0,0,0,8,136a8,8,0,0,0,0,16,24,24,0,0,1,24,24,40,40,0,0,0,40,40H96v16a8,8,0,0,0,16,0V192a24,24,0,0,1,48,0v40a8,8,0,0,0,16,0V192a39.8,39.8,0,0,0-8.44-24.53A56.06,56.06,0,0,0,216,112v-8A58.14,58.14,0,0,0,208.31,75.68ZM200,112a40,40,0,0,1-40,40H112a40,40,0,0,1-40-40v-8a41.74,41.74,0,0,1,6.9-22.48A8,8,0,0,0,80,73.83a43.81,43.81,0,0,1,.79-33.58,43.88,43.88,0,0,1,32.32,20.06A8,8,0,0,0,119.82,64h32.35a8,8,0,0,0,6.74-3.69,43.87,43.87,0,0,1,32.32-20.06A43.81,43.81,0,0,1,192,73.83a8.09,8.09,0,0,0,1,7.65A41.72,41.72,0,0,1,200,104Z"/></svg>
         </a>
       </div>
+        <div class="feedback-widget" id="feedbackWidget">
+  <button class="feedback-fab" id="feedbackToggle" type="button" aria-expanded="false" aria-controls="feedbackPanel"><span class="feedback-fab-icon" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.5 8.5 0 0 1-12.3 7.6L3 21l1.9-5.7a8.5 8.5 0 1 1 16.1-3.8z"/></svg></span><span>Feedback</span></button>
+  <section class="feedback-popover" id="feedbackPanel" aria-labelledby="feedbackTitle" aria-hidden="true" inert>
+    <div class="feedback-popover-head"><div><div class="feedback-eyebrow caption-1 mono">QUICK NOTE</div><h2 class="heading-5" id="feedbackTitle">Send feedback</h2><p class="body-3 feedback-intro">Questions or ideas? Share them here.</p></div><button class="feedback-close" id="feedbackClose" type="button" aria-label="Close feedback form"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg></button></div>
+    <form id="feedbackForm" action="https://formsubmit.co/mremojiii05@gmail.com" method="POST">
+      <input type="hidden" name="_subject" value="New note from Owlest portfolio"><input type="hidden" name="_replyto" value=""><input type="hidden" name="_template" value="table"><input type="hidden" name="_url" value="https://owlest.vercel.app/"><input type="hidden" name="_next" value="https://owlest.vercel.app/?feedback=sent#contact"><input type="text" name="_honey" class="feedback-honeypot" tabindex="-1" autocomplete="off" aria-hidden="true">
+      <div class="feedback-fields">
+        <div class="feedback-field"><label class="feedback-label caption-1" for="feedbackName">Your name <span aria-hidden="true">*</span></label><input class="feedback-input" id="feedbackName" name="name" type="text" placeholder="Your name" autocomplete="name" maxlength="100" required></div>
+        <div class="feedback-field"><label class="feedback-label caption-1" for="feedbackEmail">Email address <span aria-hidden="true">*</span></label><input class="feedback-input" id="feedbackEmail" name="email" type="email" placeholder="you@email.com" autocomplete="email" maxlength="254" required></div>
+        <div class="feedback-field"><label class="feedback-label caption-1" for="feedbackMessage">Your message <span aria-hidden="true">*</span></label><textarea class="feedback-input feedback-textarea" id="feedbackMessage" name="message" placeholder="Your message" maxlength="5000" required></textarea></div>
+      </div>
+      <div class="feedback-actions"><p class="feedback-privacy caption-1">Your note goes to Sunny via FormSubmit. Your email is included so Sunny can reply.</p><button class="feedback-submit" id="feedbackSubmit" type="submit"><span class="feedback-button-label">Send note</span><span class="feedback-spinner" aria-hidden="true"></span><svg class="feedback-send-icon" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 2 11 13"/><path d="m22 2-7 20-4-9-9-4Z"/></svg><svg class="feedback-check-icon" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 4 4L19 6"/></svg></button></div>
+      <p class="feedback-status caption-1" id="feedbackStatus" role="status" aria-live="polite"></p><a class="feedback-fallback caption-1" id="feedbackFallbackLink" hidden>Email me this note instead</a>
+    </form>
+  </section>
+  <div class="feedback-toast" id="feedbackToast" role="status" aria-live="polite"><span class="feedback-toast-icon" aria-hidden="true"><svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m3 8 3 3 7-7"/></svg></span><span>Sent!</span></div>
+</div>
+      </div>
     </div>
-    <div class="foot-bottom caption-1">
+        <div class="foot-bottom caption-1">
       <span class="foot-brand">
         <img class="brand-emblem" src="owlest-emblem.png" alt="" aria-hidden="true">
         <span>Owlest</span>
@@ -1947,5 +2024,70 @@
   }
 </script>
 
+
+<script id="feedbackScriptMarker">
+  (function () {
+    const widget = document.getElementById('feedbackWidget');
+    const toggle = document.getElementById('feedbackToggle');
+    const panel = document.getElementById('feedbackPanel');
+    const close = document.getElementById('feedbackClose');
+    const form = document.getElementById('feedbackForm');
+    const button = document.getElementById('feedbackSubmit');
+    const buttonLabel = button.querySelector('.feedback-button-label');
+    const status = document.getElementById('feedbackStatus');
+    const fallbackLink = document.getElementById('feedbackFallbackLink');
+    const toast = document.getElementById('feedbackToast');
+    let toastTimer;
+    function setOpen(open, focusForm) {
+      widget.classList.toggle('is-open', open);
+      toggle.setAttribute('aria-expanded', String(open));
+      panel.setAttribute('aria-hidden', String(!open));
+      panel.inert = !open;
+      if (open && focusForm) window.requestAnimationFrame(function () { form.elements.name.focus({ preventScroll: true }); });
+    }
+    toggle.addEventListener('click', function () {
+      const open = toggle.getAttribute('aria-expanded') !== 'true';
+      setOpen(open, open);
+    });
+    function closePanel() {
+      setOpen(false, false);
+      toggle.focus();
+    }
+    close.addEventListener('click', closePanel);
+    document.addEventListener('keydown', function (event) {
+      if (event.key === 'Escape' && toggle.getAttribute('aria-expanded') === 'true') closePanel();
+    });
+    function showSentToast() {
+      setOpen(false, false);
+      toast.classList.add('is-visible');
+      window.clearTimeout(toastTimer);
+      toastTimer = window.setTimeout(function () { toast.classList.remove('is-visible'); }, 2600);
+    }
+    if (new URLSearchParams(window.location.search).get('feedback') === 'sent') {
+      showSentToast();
+      window.history.replaceState({}, '', window.location.pathname + '#contact');
+    }
+    form.addEventListener('submit', function (event) {
+      if (window.location.protocol === 'file:') {
+        event.preventDefault();
+        const name = form.elements.name.value.trim();
+        const email = form.elements.email.value.trim();
+        const message = form.elements.message.value.trim();
+        const subject = 'Feedback from ' + name;
+        const body = 'Name: ' + name + '\nEmail: ' + email + '\n\n' + message;
+        fallbackLink.href = 'mailto:mremojiii05@gmail.com?subject=' + encodeURIComponent(subject) + '&body=' + encodeURIComponent(body);
+        fallbackLink.hidden = false;
+        status.dataset.state = 'error';
+        status.textContent = 'Local file preview cannot send through FormSubmit. Open the Vercel site, or use the email link below.';
+        return;
+      }
+      form.elements._replyto.value = form.elements.email.value;
+      button.disabled = true;
+      button.setAttribute('aria-busy', 'true');
+      buttonLabel.textContent = 'Sending…';
+      status.textContent = 'Sending your note…';
+    });
+  })();
+</script>
 </body>
 </html>
