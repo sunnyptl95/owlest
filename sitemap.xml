@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<urlset
+  xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"
+  xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">
+
+  <url>
+    <loc>https://owlest.vercel.app/</loc>
+    <lastmod>2026-12-18</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>1.0</priority>
+    <image:image>
+      <image:loc>https://owlest.vercel.app/owlest-logo.png</image:loc>
+      <image:title>Owlest Logo</image:title>
+    </image:image>
+    <image:image>
+      <image:loc>https://owlest.vercel.app/zoya-preview.jpg</image:loc>
+      <image:title>Zoya Project Preview</image:title>
+    </image:image>
+    <image:image>
+      <image:loc>https://owlest.vercel.app/auramusic-preview.jpg</image:loc>
+      <image:title>AuraMusic Project Preview</image:title>
+    </image:image>
+  </url>
+
+  <url>
+    <loc>https://owlest.vercel.app/zoya.html</loc>
+    <lastmod>2026-12-18</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+    <image:image>
+      <image:loc>https://owlest.vercel.app/zoya-preview.jpg</image:loc>
+      <image:title>Zoya AI — OWLEST</image:title>
+    </image:image>
+  </url>
+
+</urlset>
