@@ -1,0 +1,26 @@
+# Owlest — Sunny Patel Portfolio (Sunny)
+
+> Owlest (Owlest Portfolio) is the independent software studio and portfolio of Sunny Patel (Sunny), a Computer Applications and IT student based in Gujarat, India. Owlest builds Telegram bots, offline-first Android apps, and interactive web applications.
+
+- Canonical site: https://owlest.vercel.app/
+- Creator: Sunny Patel (also known as Sunny, GitHub @sunnyptl95, Telegram @OgAuraMan)
+- Location: Gujarat, India (IN-GJ)
+- Primary topics: Owlest portfolio, Sunny portfolio, Sunny Patel, Zoya AI Telegram bot, Yatra offline Android travel app, Trip Splitter expense app, AuraMusic web player.
+
+## Core Pages
+
+- [Home — Owlest Portfolio](https://owlest.vercel.app/): Interactive 3D Owl hero (Three.js), overview of Sunny Patel's featured projects, studio narrative, and direct project enquiry links.
+- [Projects — Owlest Portfolio](https://owlest.vercel.app/projects.html): Interactive gallery of Telegram bots, Android apps, and web projects (`#zoya`, `#yatra`, `#trip-splitter`, `#auramusic`).
+- [Zoya AI v3.5.0](https://owlest.vercel.app/zoya.html): Multilingual Telegram assistant (`@aizoyaabot`) supporting Gujarati, Hinglish, voice-note transcription, photo queries, `/bal` wallet to 3D profile view, pet shop, and group games.
+- [Yatra](https://owlest.vercel.app/yatra.html): Offline Android travel companion for saving up to 40 km of Gujarat road maps and syncing convoy locations via Group Yatra room codes.
+- [Trip Splitter](https://owlest.vercel.app/trip-splitter.html): Offline Android trip ledger (Java, Room, MVVM) and live in-browser Indian Rupee (`₹`) equal-split settlement calculator.
+- [About Sunny Patel](https://owlest.vercel.app/about.html): Background on Sunny Patel (Sunny), workflow, workshop prototypes (`Hoots`, `Voice for Zoya`), and full tech stack.
+- [Contact Owlest](https://owlest.vercel.app/contact.html): Direct Telegram (`@OgAuraMan`), Email (`mremojiii05@gmail.com`), and Owlest updates channel (`@THINKOF5`).
+
+## Featured Software & Links
+
+- **Zoya AI (`v3.5.0`)**: Python, Pyrogram, MongoDB, Groq API — https://t.me/aizoyaabot
+- **Yatra**: Android offline navigation & convoy web preview — https://yatra-cyan.vercel.app/
+- **Trip Splitter**: Android offline group bill ledger & web preview — https://trip-splitter-owl.vercel.app/
+- **AuraMusic**: Collaborative PWA music player (React, Tailwind CSS, Firebase, Python API) — https://auramusic-2026.vercel.app
+- **Source & Profiles**: GitHub https://github.com/sunnyptl95 | Telegram https://t.me/OgAuraMan | Updates https://t.me/THINKOF5
