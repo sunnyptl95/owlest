@@ -15,7 +15,7 @@
 - [Yatra](https://owlest.vercel.app/yatra.html): Offline Android travel companion for saving up to 40 km of Gujarat road maps and syncing convoy locations via Group Yatra room codes.
 - [Trip Splitter](https://owlest.vercel.app/trip-splitter.html): Offline Android trip ledger (Java, Room, MVVM) and live in-browser Indian Rupee (`₹`) equal-split settlement calculator.
 - [About Sunny Patel](https://owlest.vercel.app/about.html): Background on Sunny Patel (Sunny), workflow, workshop prototypes (`Hoots`, `Voice for Zoya`), and full tech stack.
-- [Contact Owlest](https://owlest.vercel.app/contact.html): Direct Telegram (`@OgAuraMan`), Email (`mremojiii05@gmail.com`), and Owlest updates channel (`@THINKOF5`).
+- [Contact Owlest](https://owlest.vercel.app/contact.html): Direct Telegram (`@OgAuraMan`), WhatsApp (`+1 8382707538` / https://wa.me/18382707538), Email (`mremojiii05@gmail.com`), and Owlest updates channel (`@THINKOF5`).
 
 ## Featured Software & Links
 
@@ -23,4 +23,4 @@
 - **Yatra**: Android offline navigation & convoy web preview — https://yatra-cyan.vercel.app/
 - **Trip Splitter**: Android offline group bill ledger & web preview — https://trip-splitter-owl.vercel.app/
 - **AuraMusic**: Collaborative PWA music player (React, Tailwind CSS, Firebase, Python API) — https://auramusic-2026.vercel.app
-- **Source & Profiles**: GitHub https://github.com/sunnyptl95 | Telegram https://t.me/OgAuraMan | Updates https://t.me/THINKOF5
+- **Source & Profiles**: GitHub https://github.com/sunnyptl95 | Telegram https://t.me/OgAuraMan | WhatsApp https://wa.me/18382707538 | Updates https://t.me/THINKOF5
