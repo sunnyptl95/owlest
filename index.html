@@ -988,10 +988,11 @@
     transition:opacity .35s var(--ease-base),transform .35s var(--ease-base);
   }
   html[data-theme="dark"] .owl-buddy{--pale:#2d1b46;--shadow:0 22px 64px -24px #000a}
-  body.has-owl-hero .owl-buddy:not(.is-revealed):not(.is-hero-flight),
+  body.has-owl-hero .owl-buddy{transition:opacity .38s var(--ease-base),transform .45s var(--ease-base)}
+  body.has-owl-hero .owl-buddy:not(.is-revealed),
   body:has(.mobile-menu.open) .owl-buddy{opacity:0!important;pointer-events:none!important}
-  body.has-owl-hero .owl-buddy:not(.is-revealed):not(.is-hero-flight){transform:translate3d(160px,-220px,0) scale(.75)}
-  .owl-buddy.is-dragging,.owl-buddy.is-returning,.owl-buddy.is-hero-flight{transition:none}
+  body.has-owl-hero .owl-buddy:not(.is-revealed){transform:translate3d(0,calc(100% + 40px),0)!important}
+  .owl-buddy.is-dragging,.owl-buddy.is-returning{transition:none}
   .owl-buddy-btn{
     position:relative;width:100%;height:100%;display:grid;place-items:center;
     border:0;background:none;padding:0;cursor:grab;touch-action:none;border-radius:50%;

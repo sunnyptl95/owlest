@@ -345,12 +345,11 @@ if($('.calc')) {
   let hoverWaitTimer = 0;
   let settleWatchTimer = 0;
   let returnRaf = 0;
-  let heroFlightRaf = 0;
   let trackRaf = 0;
   let tx = 0, ty = 0, tilt = 0;
   let pointerDown = false, moved = false, returning = false;
   let activePointerId = null;
-  let heroState = $('.owl-scroll') ? 'hidden' : 'perched';
+  let buddyHiddenByHero = Boolean($('.owl-scroll'));
   let startX = 0, startY = 0, origX = 0, origY = 0, lastX = 0, lastSpark = 0;
   let homeRect = null;
   let cursorX = window.innerWidth * 0.5, cursorY = window.innerHeight * 0.5;
@@ -382,7 +381,7 @@ if($('.calc')) {
 
   function applyPos(x, y, rot) {
     tx = x; ty = y; tilt = rot;
-    wrap.style.transform = `translate3d(${x.toFixed(1)}px, ${y.toFixed(1)}px, 0)`;
+    wrap.style.transform = (x === 0 && y === 0) ? '' : `translate3d(${x.toFixed(1)}px, ${y.toFixed(1)}px, 0)`;
     wrap.style.setProperty('--tilt', `${rot.toFixed(1)}deg`);
   }
 
@@ -404,10 +403,46 @@ if($('.calc')) {
   function armSettleWatch() {
     clearTimeout(settleWatchTimer);
     settleWatchTimer = setTimeout(() => {
-      if (!pointerDown && !returning && heroState === 'perched' && Math.hypot(tx, ty) > 2) {
+      if (!pointerDown && !returning && !buddyHiddenByHero && Math.hypot(tx, ty) > 2) {
         flyHome();
       }
     }, 220);
+  }
+
+  function glideSegment(fromX, fromY, toX, toY, dur, onDone) {
+    const legDist = Math.hypot(toX - fromX, toY - fromY);
+    const t0 = performance.now();
+    function step(now) {
+      if (pointerDown || buddyHiddenByHero) {
+        returning = false;
+        return;
+      }
+      const p = Math.min(1, (now - t0) / dur);
+      const ease = p < 0.5 ? 4 * p * p * p : 1 - Math.pow(-2 * p + 2, 3) / 2;
+      const arc = reduced.matches ? 0 : -Math.sin(p * Math.PI) * Math.min(44, legDist * 0.14);
+      const cx = lerp(fromX, toX, ease);
+      const cy = lerp(fromY, toY, ease) + arc;
+      const bank = reduced.matches ? 0 : clamp((toX - fromX) * 0.04, -18, 18) * Math.sin(p * Math.PI);
+      applyPos(cx, cy, bank);
+      if (p < 0.92 && !reduced.matches) {
+        const r = wrap.getBoundingClientRect();
+        spawnSpark(r.left + r.width * 0.5, r.top + r.height * 0.65);
+      }
+      if (p < 1) {
+        returnRaf = requestAnimationFrame(step);
+      } else {
+        onDone();
+      }
+    }
+    returnRaf = requestAnimationFrame(step);
+  }
+
+  function landHome() {
+    returning = false;
+    applyPos(0, 0, 0);
+    wrap.classList.remove('is-flying', 'is-returning');
+    pulseClass('is-landing', 350);
+    pulseClass('is-blinking', 150);
   }
 
   function flyHome() {
@@ -424,54 +459,50 @@ if($('.calc')) {
     }
     returning = true;
     wrap.classList.add('is-flying', 'is-returning');
+
+    const detour = !reduced.matches && dist > 36 && Math.random() < 0.30;
+    if (detour) {
+      const r = wrap.getBoundingClientRect();
+      const hr = homeRect || { left: r.left - sx, top: r.top - sy, width: r.width, height: r.height };
+      const minX = 16 - hr.left, maxX = Math.max(minX, window.innerWidth - hr.left - hr.width - 20);
+      const minY = 16 - hr.top, maxY = Math.max(minY, window.innerHeight - hr.top - hr.height - 16);
+      const ang = Math.random() * Math.PI * 2;
+      const rad = lerp(95, 195, Math.random());
+      let wx = clamp(sx + Math.cos(ang) * rad, minX, maxX);
+      let wy = clamp(sy + Math.sin(ang) * rad, minY, maxY);
+      if (Math.hypot(wx - sx, wy - sy) < 55) {
+        wx = lerp(minX, maxX, 0.35 + Math.random() * 0.35);
+        wy = lerp(minY, maxY, 0.3 + Math.random() * 0.35);
+      }
+      say('Taking a quick loop!', 1200);
+      hoverWaitTimer = setTimeout(() => {
+        const d1 = clamp(Math.hypot(wx - sx, wy - sy) * 1.4, 480, 720);
+        glideSegment(sx, sy, wx, wy, d1, () => {
+          say('Heading home!', 1100);
+          hoverWaitTimer = setTimeout(() => {
+            const d2 = clamp(Math.hypot(wx, wy) * 1.15, 620, 1020);
+            glideSegment(wx, wy, 0, 0, d2, landHome);
+          }, 180);
+        });
+      }, 380);
+      return;
+    }
+
     say('Wheee!', 1100);
     hoverWaitTimer = setTimeout(() => {
       say('Flying back...', 1100);
       const dur = reduced.matches ? 160 : clamp(dist * 1.15, 640, 1050);
-      const t0 = performance.now();
-      function step(now) {
-        if (pointerDown || heroState === 'flying-out' || heroState === 'hidden') {
-          returning = false;
-          return;
-        }
-        const p = Math.min(1, (now - t0) / dur);
-        const ease = p < 0.5 ? 4 * p * p * p : 1 - Math.pow(-2 * p + 2, 3) / 2;
-        const arc = reduced.matches ? 0 : -Math.sin(p * Math.PI) * Math.min(44, dist * 0.14);
-        const cx = lerp(sx, 0, ease);
-        const cy = lerp(sy, 0, ease) + arc;
-        const bank = reduced.matches ? 0 : clamp(-sx * 0.04, -18, 18) * Math.sin(p * Math.PI);
-        applyPos(cx, cy, bank);
-        if (p < 0.92 && !reduced.matches) {
-          const r = wrap.getBoundingClientRect();
-          spawnSpark(r.left + r.width * 0.5, r.top + r.height * 0.65);
-        }
-        if (p < 1) {
-          returnRaf = requestAnimationFrame(step);
-        } else {
-          returning = false;
-          applyPos(0, 0, 0);
-          wrap.classList.remove('is-flying', 'is-returning');
-          pulseClass('is-landing', 350);
-          pulseClass('is-blinking', 150);
-        }
-      }
-      returnRaf = requestAnimationFrame(step);
-    }, reduced.matches ? 90 : 520);
+      glideSegment(sx, sy, 0, 0, dur, landHome);
+    }, reduced.matches ? 90 : 500);
   }
 
   btn.addEventListener('pointerdown', e => {
     if (e.pointerType === 'mouse' && e.button !== 0) return;
     if (activePointerId !== null && activePointerId !== e.pointerId) return;
-    if (heroState === 'hidden' || heroState === 'flying-out') return;
+    if (buddyHiddenByHero) return;
     clearTimeout(hoverWaitTimer);
     clearTimeout(settleWatchTimer);
     cancelAnimationFrame(returnRaf);
-    cancelAnimationFrame(heroFlightRaf);
-    if (heroState === 'flying-in') {
-      heroState = 'perched';
-      wrap.style.opacity = '';
-      wrap.classList.remove('is-hero-flight');
-    }
     returning = false;
     wrap.classList.remove('is-returning', 'is-landing');
     activePointerId = e.pointerId;
@@ -633,118 +664,33 @@ if($('.calc')) {
     pulseClass('is-blinking', 140);
   }, 4600);
 
-  // Homepage smart handoff: fly in from sky when 3D Owl scrolls away, fly away when 3D Owl returns
+  // Homepage smart handoff: slide smoothly up from bottom when 3D hero leaves, down when 3D hero returns
   const owlHero = $('.owl-scroll');
   if (owlHero) {
     document.body.classList.add('has-owl-hero');
     let heroTick = 0;
-
-    function flyInFromSky() {
-      if (heroState === 'flying-in' || heroState === 'perched') return;
-      clearTimeout(hoverWaitTimer);
-      clearTimeout(settleWatchTimer);
-      cancelAnimationFrame(returnRaf);
-      cancelAnimationFrame(heroFlightRaf);
-      returning = false;
-      if (reduced.matches) {
-        heroState = 'perched';
-        applyPos(0, 0, 0);
-        wrap.style.opacity = '';
-        wrap.classList.add('is-revealed');
-        wrap.classList.remove('is-hero-flight', 'is-flying', 'is-dragging', 'is-returning');
-        return;
-      }
-      const fromOut = heroState === 'flying-out';
-      const sx = fromOut ? tx : clamp(window.innerWidth * 0.28, 120, 320);
-      const sy = fromOut ? ty : -clamp(window.innerHeight * 0.56, 260, 480);
-      heroState = 'flying-in';
-      wrap.classList.add('is-revealed', 'is-hero-flight', 'is-flying');
-      wrap.classList.remove('is-dragging', 'is-returning', 'is-landing');
-      const t0 = performance.now();
-      const dur = 860;
-      function step(now) {
-        if (heroState !== 'flying-in') return;
-        const p = Math.min(1, (now - t0) / dur);
-        const ease = 1 - Math.pow(1 - p, 3);
-        const sway = fromOut ? 0 : Math.sin(p * Math.PI) * 34;
-        const cx = lerp(sx, 0, ease) + sway;
-        const cy = lerp(sy, 0, ease);
-        applyPos(cx, cy, lerp(-14, 0, ease));
-        wrap.style.opacity = fromOut ? '' : String(Math.min(1, p * 4.5));
-        if (p > 0.12 && p < 0.92) {
-          const r = wrap.getBoundingClientRect();
-          spawnSpark(r.left + r.width * 0.5, r.top + r.height * 0.65);
-        }
-        if (p < 1) {
-          heroFlightRaf = requestAnimationFrame(step);
-        } else {
-          heroState = 'perched';
-          applyPos(0, 0, 0);
-          wrap.style.opacity = '';
-          wrap.classList.remove('is-hero-flight', 'is-flying');
-          pulseClass('is-landing', 350);
-          pulseClass('is-blinking', 150);
-        }
-      }
-      heroFlightRaf = requestAnimationFrame(step);
-    }
-
-    function flyAwayToSky() {
-      if (heroState === 'hidden' || heroState === 'flying-out') return;
-      clearTimeout(hoverWaitTimer);
-      clearTimeout(settleWatchTimer);
-      cancelAnimationFrame(returnRaf);
-      cancelAnimationFrame(heroFlightRaf);
-      pointerDown = false;
-      activePointerId = null;
-      returning = false;
-      setMenu(false);
-      say('');
-      if (reduced.matches) {
-        heroState = 'hidden';
-        applyPos(0, 0, 0);
-        wrap.style.opacity = '';
-        wrap.classList.remove('is-revealed', 'is-hero-flight', 'is-flying', 'is-dragging', 'is-returning');
-        return;
-      }
-      const sx = tx, sy = ty, st = tilt;
-      const ex = clamp(window.innerWidth * 0.28, 120, 320);
-      const ey = -clamp(window.innerHeight * 0.58, 260, 480);
-      heroState = 'flying-out';
-      wrap.classList.remove('is-revealed', 'is-dragging', 'is-returning', 'is-landing');
-      wrap.classList.add('is-hero-flight', 'is-flying');
-      const t0 = performance.now();
-      const dur = 660;
-      function step(now) {
-        if (heroState !== 'flying-out') return;
-        const p = Math.min(1, (now - t0) / dur);
-        const ease = p * p * p;
-        applyPos(lerp(sx, ex, ease), lerp(sy, ey, ease), lerp(st, 16, Math.min(1, p * 2)));
-        wrap.style.opacity = String(p > 0.68 ? Math.max(0, 1 - (p - 0.68) / 0.32) : 1);
-        if (p < 0.72) {
-          const r = wrap.getBoundingClientRect();
-          spawnSpark(r.left + r.width * 0.5, r.top + r.height * 0.65);
-        }
-        if (p < 1) {
-          heroFlightRaf = requestAnimationFrame(step);
-        } else {
-          heroState = 'hidden';
-          applyPos(0, 0, 0);
-          wrap.style.opacity = '';
-          wrap.classList.remove('is-hero-flight', 'is-flying');
-        }
-      }
-      heroFlightRaf = requestAnimationFrame(step);
-    }
-
     const checkHero = () => {
       heroTick = 0;
       const rect = owlHero.getBoundingClientRect();
-      const show = rect.bottom < window.innerHeight * 0.85;
-      if (show) flyInFromSky();
-      else flyAwayToSky();
+      const show = rect.bottom <= window.innerHeight * 0.48;
+      if (show === !buddyHiddenByHero) return;
+      buddyHiddenByHero = !show;
+      if (show) {
+        wrap.classList.add('is-revealed');
+      } else {
+        clearTimeout(hoverWaitTimer);
+        clearTimeout(settleWatchTimer);
+        cancelAnimationFrame(returnRaf);
+        pointerDown = false;
+        activePointerId = null;
+        returning = false;
+        setMenu(false);
+        say('');
+        applyPos(0, 0, 0);
+        wrap.classList.remove('is-revealed', 'is-flying', 'is-dragging', 'is-returning', 'is-landing');
+      }
     };
-    const heroObs = new IntersectionObserver(checkHero, { threshold: [0, 0.15, 0.25, 0.35, 0.5, 0.85] });
+    const heroObs = new IntersectionObserver(checkHero, { threshold: [0, 0.1, 0.25, 0.48, 0.75] });
     heroObs.observe(owlHero);
     window.addEventListener('scroll', () => {
       if (!heroTick) heroTick = requestAnimationFrame(checkHero);

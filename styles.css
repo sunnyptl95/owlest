@@ -514,7 +514,7 @@ main:focus{outline:none}
   transition:opacity .35s var(--ease-base),transform .35s var(--ease-base);
 }
 html.menu-open .owl-buddy{opacity:0!important;pointer-events:none!important}
-.owl-buddy.is-dragging,.owl-buddy.is-returning,.owl-buddy.is-hero-flight{transition:none}
+.owl-buddy.is-dragging,.owl-buddy.is-returning{transition:none}
 .owl-buddy-btn{
   position:relative;
   width:100%;
