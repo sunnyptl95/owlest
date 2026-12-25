@@ -496,3 +496,209 @@ main:focus{outline:none}
  .switches button{font-size:12px}
 }
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*:before,*:after{transition:none!important;animation:none!important}}
+
+/* Interactive Owlest Mascot */
+.owl-buddy{
+  --buddy-size:74px;
+  --tilt:0deg;
+  --ex:0px;
+  --ey:0px;
+  position:fixed;
+  left:max(24px,env(safe-area-inset-left));
+  bottom:max(22px,env(safe-area-inset-bottom));
+  z-index:85;
+  width:var(--buddy-size);
+  height:var(--buddy-size);
+  user-select:none;
+  -webkit-user-select:none;
+  transition:opacity .35s var(--ease-base),transform .35s var(--ease-base);
+}
+html.menu-open .owl-buddy{opacity:0!important;pointer-events:none!important}
+.owl-buddy.is-dragging,.owl-buddy.is-returning,.owl-buddy.is-hero-flight{transition:none}
+.owl-buddy-btn{
+  position:relative;
+  width:100%;
+  height:100%;
+  display:grid;
+  place-items:center;
+  border:0;
+  background:none;
+  padding:0;
+  cursor:grab;
+  touch-action:none;
+  border-radius:50%;
+  transition:transform .24s var(--ease-base);
+}
+.owl-buddy-btn:focus-visible{outline:3px solid var(--accent);outline-offset:4px}
+.owl-buddy.is-dragging .owl-buddy-btn{cursor:grabbing}
+@media(hover:hover) and (pointer:fine){
+  .owl-buddy:not(.is-flying) .owl-buddy-btn:hover{transform:translateY(-3px) scale(1.04)}
+}
+.owl-buddy-shadow{
+  position:absolute;
+  left:18%;
+  right:18%;
+  bottom:2%;
+  height:12px;
+  border-radius:50%;
+  background:radial-gradient(closest-side,#2e105f47,transparent);
+  filter:blur(2px);
+  pointer-events:none;
+  transition:transform .25s var(--ease-base),opacity .25s var(--ease-base);
+}
+html[data-theme=dark] .owl-buddy-shadow{background:radial-gradient(closest-side,#c99eff38,transparent)}
+.owl-buddy.is-flying .owl-buddy-shadow{transform:scale(.58) translateY(10px);opacity:.38}
+.owl-buddy-rig{
+  position:relative;
+  width:100%;
+  height:100%;
+  transform:rotate(var(--tilt));
+  transform-origin:50% 60%;
+  transition:transform .16s ease-out;
+  pointer-events:none;
+}
+.owl-buddy.is-dragging .owl-buddy-rig{transition:transform .06s linear}
+.owl-buddy.is-flying .owl-buddy-rig{animation:owlFloat .48s ease-in-out infinite alternate}
+.owl-buddy.is-landing .owl-buddy-rig{animation:owlPerch .34s var(--ease-base)}
+.owl-buddy-wings{
+  position:absolute;
+  left:-28%;
+  top:6%;
+  width:156%;
+  height:94%;
+  overflow:visible;
+  opacity:0;
+  transform:scaleX(.42);
+  transform-origin:50% 56%;
+  transition:opacity .18s ease,transform .22s var(--ease-base);
+  pointer-events:none;
+}
+.owl-buddy.is-flying .owl-buddy-wings{opacity:1;transform:scaleX(1)}
+.owl-buddy.is-flying .owl-wing-l{transform-origin:112px 136px;animation:owlFlapL .21s ease-in-out infinite alternate}
+.owl-buddy.is-flying .owl-wing-r{transform-origin:268px 136px;animation:owlFlapR .21s ease-in-out infinite alternate}
+.owl-buddy-img{
+  position:relative;
+  z-index:1;
+  width:100%;
+  height:100%;
+  object-fit:contain;
+  display:block;
+  pointer-events:none;
+  filter:drop-shadow(0 6px 14px #240c4c2e);
+  transition:filter .3s var(--ease-base);
+}
+html[data-theme=dark] .owl-buddy-img{filter:drop-shadow(0 6px 16px #00000099) drop-shadow(0 0 10px #c99eff24)}
+.owl-buddy-eyes{
+  position:absolute;
+  inset:0;
+  z-index:2;
+  width:100%;
+  height:100%;
+  pointer-events:none;
+}
+.owl-eye-g{
+  transform:translate(var(--ex),var(--ey));
+  transition:transform .07s linear;
+}
+.owl-iris-stop-a{stop-color:#b35cff;transition:stop-color .35s}
+.owl-iris-stop-b{stop-color:#3a0c78;transition:stop-color .35s}
+html[data-theme=dark] .owl-iris-stop-a,.owl-buddy.is-waking .owl-iris-stop-a{stop-color:#ffb066}
+html[data-theme=dark] .owl-iris-stop-b,.owl-buddy.is-waking .owl-iris-stop-b{stop-color:#8b2cf5}
+.owl-eye-ring{opacity:.25;transition:opacity .35s}
+html[data-theme=dark] .owl-eye-ring,.owl-buddy.is-waking .owl-eye-ring,.owl-buddy.is-flying .owl-eye-ring{opacity:.88}
+.owl-lid{
+  transform-box:fill-box;
+  transform-origin:50% 0%;
+  transform:scaleY(0);
+  transition:transform .11s ease-out;
+}
+.owl-buddy.is-blinking .owl-lid,.owl-buddy.is-winking .owl-lid-l{transform:scaleY(1.06)}
+.owl-buddy.is-sleepy .owl-lid{transform:scaleY(.52)}
+.owl-buddy.is-waking .owl-eye-core{transform:scale(1.1);transform-box:fill-box;transform-origin:center}
+.owl-eye-core{transition:transform .28s var(--ease-base)}
+.owl-bubble{
+  position:absolute;
+  left:0;
+  bottom:calc(100% + 12px);
+  width:max-content;
+  max-width:min(245px,calc(100vw - 36px));
+  padding:8px 13px;
+  border-radius:14px 14px 14px 4px;
+  background:var(--surface);
+  color:var(--ink);
+  border:1px solid var(--line-strong);
+  box-shadow:var(--shadow);
+  font-size:13px;
+  line-height:1.4;
+  font-weight:600;
+  pointer-events:none;
+  opacity:0;
+  transform:translateY(6px) scale(.96);
+  transform-origin:bottom left;
+  transition:opacity .22s var(--ease-base),transform .22s var(--ease-base);
+}
+.owl-bubble.show{opacity:1;transform:translateY(0) scale(1)}
+.owl-menu{
+  position:absolute;
+  left:0;
+  bottom:calc(100% + 12px);
+  display:inline-flex;
+  align-items:center;
+  gap:4px;
+  padding:5px;
+  border-radius:999px;
+  background:var(--nav-bg);
+  backdrop-filter:blur(16px);
+  -webkit-backdrop-filter:blur(16px);
+  border:1px solid var(--line-strong);
+  box-shadow:var(--shadow);
+  opacity:0;
+  pointer-events:none;
+  transform:translateY(8px) scale(.95);
+  transform-origin:bottom left;
+  transition:opacity .22s var(--ease-base),transform .22s var(--ease-base);
+  z-index:5;
+}
+.owl-menu.open{opacity:1;pointer-events:auto;transform:translateY(0) scale(1)}
+.owl-menu a,.owl-menu button{
+  min-height:38px;
+  padding:0 12px;
+  border-radius:999px;
+  font-size:13px;
+  font-weight:700;
+  color:var(--ink);
+  display:inline-flex;
+  align-items:center;
+  gap:5px;
+  white-space:nowrap;
+  border:0;
+  background:none;
+  text-decoration:none;
+  cursor:pointer;
+}
+.owl-menu a:hover,.owl-menu button:hover{background:var(--pale, #f3edff);color:var(--accent)}
+html[data-theme=dark] .owl-menu a:hover,html[data-theme=dark] .owl-menu button:hover{background:var(--pale, #2d1b46);color:var(--accent)}
+.owl-spark{
+  position:fixed;
+  width:7px;
+  height:7px;
+  border-radius:50%;
+  background:var(--accent);
+  box-shadow:0 0 8px var(--amber);
+  pointer-events:none;
+  z-index:84;
+  animation:owlSpark .45s ease-out forwards;
+}
+@keyframes owlFlapL{from{transform:rotate(-24deg) scaleY(.92)}to{transform:rotate(28deg) scaleY(.76)}}
+@keyframes owlFlapR{from{transform:rotate(24deg) scaleY(.92)}to{transform:rotate(-28deg) scaleY(.76)}}
+@keyframes owlFloat{from{transform:translateY(-3px) rotate(var(--tilt))}to{transform:translateY(4px) rotate(var(--tilt))}}
+@keyframes owlPerch{0%{transform:translateY(-6px) scale(.96,1.04)}60%{transform:translateY(3px) scale(1.05,.94)}100%{transform:translateY(0) scale(1)}}
+@keyframes owlSpark{to{opacity:0;transform:translate(var(--sx,0),var(--sy,14px)) scale(.2)}}
+@media(max-width:680px){
+  .owl-buddy{--buddy-size:56px;left:max(14px,env(safe-area-inset-left));bottom:max(16px,env(safe-area-inset-bottom))}
+  .owl-bubble{font-size:12px;padding:7px 11px}
+}
+@media(prefers-reduced-motion:reduce){
+  .owl-buddy.is-flying .owl-buddy-rig,.owl-buddy.is-flying .owl-wing-l,.owl-buddy.is-flying .owl-wing-r,.owl-buddy.is-landing .owl-buddy-rig{animation:none!important}
+  .owl-spark{display:none}
+}
